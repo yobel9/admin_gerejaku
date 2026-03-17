@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<style>
+  .ck-editor__editable {
+    min-height: 300px !important;
+  }
+</style>
+{% endblock %}
+
+{% block page_title %}{% if action == 'create' %}Tambah Jadwal Ibadah{% else %}Edit Jadwal Ibadah{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% if action == 'create' %}Tambah Jadwal Ibadah{% else %}Edit Jadwal Ibadah{% endif %}</h3>
+  </div>
+  
+  <form method="POST">
+    {% csrf_token %}
+    <div class="card-body">
+      
+      <!-- Jenis Ibadah -->
+      <div class="form-group">
+        <label>Jenis Ibadah *</label>
+        <select name="jenis_ibadah" id="jenis_ibadah" class="form-control" onchange="toggleFields()">
+          <option value="rutin" {% if jadwal.jenis_ibadah == 'rutin' %}selected{% endif %}>Ibadah Rutin</option>
+          <option value="khusus" {% if jadwal.jenis_ibadah == 'khusus' %}selected{% endif %}>Ibadah Khusus</option>
+        </select>
+      </div>
+      
+      <!-- Ibadah Rutin Fields -->
+      <div id="rutin_fields">
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Nama Ibadah</label>
+              <input type="text" name="nama_ibadah" id="nama_ibadah_rutin" class="form-control" value="{{ jadwal.nama_ibadah|default:'' }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Hari</label>
+              <select name="hari" id="hari" class="form-control">
+                <option value="">-- Pilih --</option>
+                <option value="senin" {% if jadwal.hari == 'senin' %}selected{% endif %}>Senin</option>
+                <option value="selasa" {% if jadwal.hari == 'selasa' %}selected{% endif %}>Selasa</option>
+                <option value="rabu" {% if jadwal.hari == 'rabu' %}selected{% endif %}>Rabu</option>
+                <option value="kamis" {% if jadwal.hari == 'kamis' %}selected{% endif %}>Kamis</option>
+                <option value="jumat" {% if jadwal.hari == 'jumat' %}selected{% endif %}>Jumat</option>
+                <option value="sabtu" {% if jadwal.hari == 'sabtu' %}selected{% endif %}>Sabtu</option>
+                <option value="minggu" {% if jadwal.hari == 'minggu' %}selected{% endif %}>Minggu</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Jam Mulai</label>
+              <input type="time" name="jam_mulai" id="jam_mulai_rutin" class="form-control" value="{{ jadwal.jam_mulai|date:'H:i'|default:'' }}">
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Jam Selesai</label>
+              <input type="time" name="jam_selesai" id="jam_selesai_rutin" class="form-control" value="{{ jadwal.jam_selesai|date:'H:i'|default:'' }}">
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" name="tanggal" id="tanggal_rutin" class="form-control" value="{{ jadwal.tanggal|date:'Y-m-d'|default:'' }}">
+        </div>
+      </div>
+      
+      <!-- Ibadah Khusus Fields -->
+      <div id="khusus_fields" style="display: none;">
+        <div class="form-group">
+          <label>Nama Ibadah</label>
+          <input type="text" name="nama_ibadah" id="nama_ibadah_khusus" class="form-control" value="{{ jadwal.nama_ibadah|default:'' }}">
+        </div>
+        
+        <div class="row">
+          <div class="col-md-6">
+            <div class="form-group">
+              <label>Tanggal</label>
+              <input type="date" name="tanggal" id="tanggal_khusus" class="form-control" value="{{ jadwal.tanggal|date:'Y-m-d'|default:'' }}">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Jam Mulai</label>
+              <input type="time" name="jam_mulai" id="jam_mulai_khusus" class="form-control" value="{{ jadwal.jam_mulai|date:'H:i'|default:'' }}">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <div class="form-group">
+              <label>Jam Selesai</label>
+              <input type="time" name="jam_selesai" id="jam_selesai_khusus" class="form-control" value="{{ jadwal.jam_selesai|date:'H:i'|default:'' }}">
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Keterangan</label>
+        <textarea name="deskripsi" id="deskripsi" class="form-control" rows="4">{{ jadwal.deskripsi|default:'' }}</textarea>
+      </div>
+      
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" name="is_active" class="form-check-input" id="is_active" {% if jadwal.is_active %}checked{% endif %}>
+          <label class="form-check-label" for="is_active">Aktif</label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">Simpan</button>
+      <a href="{% url 'jadwal_ibadah_list' %}" class="btn btn-secondary float-right">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Toggle fields based on jenis_ibadah
+  function toggleFields() {
+    var jenis = document.getElementById('jenis_ibadah').value;
+    var rutinFields = document.getElementById('rutin_fields');
+    var khususFields = document.getElementById('khusus_fields');
+    
+    // Sync values between the two inputs
+    var namaRutin = document.getElementById('nama_ibadah_rutin');
+    var namaKhusus = document.getElementById('nama_ibadah_khusus');
+    
+    if (jenis === 'rutin') {
+      rutinFields.style.display = 'block';
+      khususFields.style.display = 'none';
+      // Copy value from khusus to rutin
+      if (namaKhusus.value && !namaRutin.value) {
+        namaRutin.value = namaKhusus.value;
+      }
+    } else {
+      rutinFields.style.display = 'none';
+      khususFields.style.display = 'block';
+      // Copy value from rutin to khusus
+      if (namaRutin.value && !namaKhusus.value) {
+        namaKhusus.value = namaRutin.value;
+      }
+    }
+  }
+  
+  // Run on page load
+  document.addEventListener('DOMContentLoaded', function() {
+    toggleFields();
+    
+    // Sync nama_ibadah values between fields
+    document.getElementById('nama_ibadah_rutin').addEventListener('input', function() {
+      document.getElementById('nama_ibadah_khusus').value = this.value;
+    });
+    document.getElementById('nama_ibadah_khusus').addEventListener('input', function() {
+      document.getElementById('nama_ibadah_rutin').value = this.value;
+    });
+    
+    // Sync jam_mulai values between fields
+    document.getElementById('jam_mulai_rutin').addEventListener('input', function() {
+      document.getElementById('jam_mulai_khusus').value = this.value;
+    });
+    document.getElementById('jam_mulai_khusus').addEventListener('input', function() {
+      document.getElementById('jam_mulai_rutin').value = this.value;
+    });
+    
+    // Sync jam_selesai values between fields
+    document.getElementById('jam_selesai_rutin').addEventListener('input', function() {
+      document.getElementById('jam_selesai_khusus').value = this.value;
+    });
+    document.getElementById('jam_selesai_khusus').addEventListener('input', function() {
+      document.getElementById('jam_selesai_rutin').value = this.value;
+    });
+    
+    // Sync tanggal values between fields
+    document.getElementById('tanggal_rutin').addEventListener('input', function() {
+      document.getElementById('tanggal_khusus').value = this.value;
+    });
+    document.getElementById('tanggal_khusus').addEventListener('input', function() {
+      document.getElementById('tanggal_rutin').value = this.value;
+    });
+  });
+</script>
+{% endblock %}

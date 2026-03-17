@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Data Event{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Event</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Data Event</h3>
+    <div class="card-tools">
+      <a href="{% url 'event_create' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Tambah Event
+      </a>
+      <a href="{% url 'export_event_excel' %}" class="btn btn-success btn-sm">
+        <i class="fas fa-file-excel"></i> Export Excel
+      </a>
+      <a href="{% url 'export_event_pdf' %}" class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf"></i> PDF
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <!-- Filter Form -->
+    <form method="GET" class="mb-3">
+      <div class="row">
+        <div class="col-md-3">
+          <input type="text" name="search" class="form-control" placeholder="Cari acara..." value="{{ search|default:'' }}">
+        </div>
+        <div class="col-md-2">
+          <select name="status" class="form-control">
+            <option value="">Semua Status</option>
+            <option value="akan_datang" {% if status == 'akan_datang' %}selected{% endif %}>Akan Datang</option>
+            <option value="sedang_berlangsung" {% if status == 'sedang_berlangsung' %}selected{% endif %}>Sedang Berlangsung</option>
+            <option value="selesai" {% if status == 'selesai' %}selected{% endif %}>Selesai</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select name="prioritas" class="form-control">
+            <option value="">Semua Prioritas</option>
+            <option value="tinggi" {% if prioritas == 'tinggi' %}selected{% endif %}>Tinggi</option>
+            <option value="normal" {% if prioritas == 'normal' %}selected{% endif %}>Normal</option>
+            <option value="rendah" {% if prioritas == 'rendah' %}selected{% endif %}>Rendah</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i> Filter</button>
+        </div>
+      </div>
+    </form>
+    
+    <table class="table table-bordered table-hover datatable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama Acara</th>
+          <th>Tanggal</th>
+          <th>Waktu</th>
+          <th>Lokasi</th>
+          <th>Prioritas</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in page_obj %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ event.nama_acara }}</td>
+          <td>{{ event.tanggal_acara|date:'d M Y' }}</td>
+          <td>{{ event.waktu_mulai|date:'H:i' }} WITA</td>
+          <td>{{ event.lokasi }}</td>
+          <td>
+            {% if event.prioritas == 'tinggi' %}
+            <span class="badge badge-danger">{{ event.get_prioritas_display }}</span>
+            {% elif event.prioritas == 'normal' %}
+            <span class="badge badge-primary">{{ event.get_prioritas_display }}</span>
+            {% else %}
+            <span class="badge badge-secondary">{{ event.get_prioritas_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if event.status == 'akan_datang' %}
+            <span class="badge badge-info">{{ event.get_status_display }}</span>
+            {% elif event.status == 'sedang_berlangsung' %}
+            <span class="badge badge-success">{{ event.get_status_display }}</span>
+            {% else %}
+            <span class="badge badge-secondary">{{ event.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'event_detail' event.pk %}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+            <a href="{% url 'event_edit' event.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+            <button type="button" class="btn btn-sm btn-success" onclick="shareWhatsApp({{ event.pk }})"><i class="fab fa-whatsapp"></i></button>
+            <button type="button" class="btn btn-sm btn-danger" data-toggle="modal" data-target="#deleteModal{{ event.pk }}">
+              <i class="fas fa-trash"></i>
+            </button>
+            
+            <!-- Delete Modal -->
+            <div class="modal fade" id="deleteModal{{ event.pk }}">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header">
+                    <h4 class="modal-title">Konfirmasi Hapus</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                  </div>
+                  <div class="modal-body">
+                    <p>Apakah Anda yakin ingin menghapus event "{{ event.nama_acara }}"?</p>
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <form method="POST" action="{% url 'event_delete' event.pk %}" style="display:inline;">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-danger">Hapus</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  
+  {% if page_obj.has_other_pages %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page=1">Pertama</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Sebelumnya</a></li>
+        {% endif %}
+        
+        <li class="page-item active"><span class="page-link">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span></li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Selanjutnya</a></li>
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Terakhir</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+<script>
+function shareWhatsApp(pk) {
+    var btn = event.currentTarget;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    fetch('/event/json/' + pk + '/')
+        .then(response => response.json())
+        .then(data => {
+            var message = "*EVENT: " + data.nama_acara + "*\n";
+            message += data.tanggal_acara + " | " + data.waktu_mulai + " WITA\n";
+            message += data.lokasi + "\n\n";
+            
+            if (data.deskripsi) {
+                message += data.deskripsi + "\n\n";
+            }
+            
+            message += "_Disampaikan dari WebGerejaKu_";
+            
+            var encodedMessage = encodeURIComponent(message);
+            window.open('https://wa.me/?text=' + encodedMessage, '_blank');
+            
+            btn.innerHTML = '<i class="fab fa-whatsapp"></i>';
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            btn.innerHTML = '<i class="fab fa-whatsapp"></i>';
+            alert('Gagal mengambil data');
+        });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Manajemen User{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">User</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Manajemen User</h3>
+    <div class="card-tools">
+      <a href="{% url 'user_create' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Tambah User
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <table class="table table-bordered table-striped datatable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Username</th>
+          <th>Nama Lengkap</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in page_obj %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.first_name }} {{ u.last_name }}</td>
+          <td>{{ u.email|default:'-' }}</td>
+          <td>{{ u.profile.role|default:'user'|title }}</td>
+          <td>
+            {% if u.is_active %}
+              <span class="badge badge-success">Aktif</span>
+            {% else %}
+              <span class="badge badge-secondary">Nonaktif</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'user_edit' u.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+            {% if u != request.user %}
+            <form action="{% url 'user_delete' u.pk %}" method="POST" class="d-inline" onsubmit="return confirm('Hapus user ini?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

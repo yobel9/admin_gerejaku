@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if action == 'create' %}Tambah Pengumuman{% else %}Edit Pengumuman{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% if action == 'create' %}Tambah Pengumuman{% else %}Edit Pengumuman{% endif %}</h3>
+  </div>
+  
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-8">
+          <div class="form-group">
+            <label>Judul *</label>
+            <input type="text" name="judul" class="form-control" value="{{ pengumuman.judul|default:'' }}" required>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="form-group">
+            <label>Jenis *</label>
+            <select name="jenis" class="form-control" required>
+              <option value="">-- Pilih --</option>
+              <option value="jadwal_ibadah" {% if pengumuman.jenis == "'jadwal_ibadah'" %}selected{% endif %}>Jadwal Ibadah</option>
+              <option value="event" {% if pengumuman.jenis == "'event'" %}selected{% endif %}>Event</option>
+              <option value="pengumuman_gereja" {% if pengumuman.jenis == "'pengumuman_gereja'" %}selected{% endif %}>Pengumuman Gereja</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tanggal Mulai *</label>
+            <input type="datetime-local" name="tanggal_mulai" class="form-control" value="{{ pengumuman.tanggal_mulai|default:''|date:'Y-m-d\TH:i' }}" required>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tanggal Selesai</label>
+            <input type="datetime-local" name="tanggal_selesai" class="form-control" value="{{ pengumuman.tanggal_selesai|default:''|date:'Y-m-d\TH:i' }}">
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Lokasi</label>
+        <input type="text" name="lokasi" class="form-control" value="{{ pengumuman.lokasi|default:'' }}">
+      </div>
+      
+      <div class="form-group">
+        <label>Deskripsi</label>
+        <textarea name="deskripsi" class="form-control" rows="5">{{ pengumuman.deskripsi|default:'' }}</textarea>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <option value="draft" {% if pengumuman.status == "'draft'" %}selected{% endif %}>Draft</option>
+              <option value="published" {% if pengumuman.status == "'published'" %}selected{% endif %}>Published</option>
+              <option value="archived" {% if pengumuman.status == "'archived'" %}selected{% endif %}>Archived</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>File Lampiran</label>
+            <input type="file" name="file_lampiran" class="form-control">
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">Simpan</button>
+      <a href="{% url 'pengumuman_list' %}" class="btn btn-secondary float-right">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

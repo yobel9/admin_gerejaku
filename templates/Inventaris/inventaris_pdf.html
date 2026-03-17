@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            padding: 20px;
+        }
+        .no-print {
+            margin-bottom: 20px;
+        }
+        .no-print button {
+            padding: 8px 16px;
+            background-color: #366092;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .no-print button:hover {
+            background-color: #2a4a70;
+        }
+        
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #366092;
+            padding-bottom: 10px;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .header-table td {
+            vertical-align: middle;
+        }
+        .logo-cell {
+            width: 80px;
+            text-align: center;
+        }
+        .logo {
+            width: 70px;
+            height: 70px;
+        }
+        .church-info {
+            text-align: left;
+            padding-left: 15px;
+        }
+        .church-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #366092;
+        }
+        .church-location {
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .church-address {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 5px;
+            text-align: left;
+        }
+        th {
+            background-color: #366092;
+            color: white;
+            font-size: 9px;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        /* Footer */
+        .footer {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <a id="backLink" href="#" style="text-decoration: none;">
+            <button>← Kembali ke Daftar Inventaris</button>
+        </a>
+        <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+    
+    <script>
+        // Get URL parameters and create back link
+        const params = new URLSearchParams(window.location.search);
+        let backUrl = '/inventaris/';
+        if (params.toString()) {
+            backUrl += '?' + params.toString();
+        }
+        document.getElementById('backLink').href = backUrl;
+    </script>
+    
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    <img src="/media/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+                </td>
+                <td class="church-info">
+                    <div class="church-name">{{ church_name }}</div>
+                    <div class="church-location">{{ church_location }}</div>
+                    <div class="church-address">
+                        Alamat: {{ church_address }}
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <h1>{{ title }}</h1>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Barang</th>
+                <th>Kategori</th>
+                <th>Jumlah</th>
+                <th>Satuan</th>
+                <th>Kondisi</th>
+                <th>Tanggal Perolehan</th>
+                <th>Nilai (Rp)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inv in inventaris_list %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ inv.nama_barang }}</td>
+                <td>{{ inv.kategori.nama|default:"-" }}</td>
+                <td>{{ inv.jumlah }}</td>
+                <td>{{ inv.satuan }}</td>
+                <td>{{ inv.get_kondisi_display }}</td>
+                <td>{{ inv.tanggal_perolehan|date:"d/m/Y"|default:"-" }}</td>
+                <td>Rp {{ inv.nilai|floatformat:0 }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" style="text-align: center;">Tidak ada data inventaris</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        <p>Dicetak pada: {% now "d/m/Y H:i" %}</p>
+    </div>
+</body>
+</html>

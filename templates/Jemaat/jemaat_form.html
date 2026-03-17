@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if action == 'create' %}Tambah Jemaat{% else %}Edit Jemaat{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'jemaat_list' %}">Jemaat</a></li>
+<li class="breadcrumb-item active">{% if action == 'create' %}Tambah{% else %}Edit{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">{% if action == 'create' %}Tambah Jemaat{% else %}Edit Jemaat{% endif %}</h3>
+  </div>
+  
+  <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Nama Lengkap</label>
+            <input type="text" name="nama_lengkap" class="form-control" value="{{ jemaat.nama_lengkap|default:'' }}" required>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Jenis Kelamin</label>
+            <select name="jenis_kelamin" class="form-control" required>
+              <option value="">-- Pilih --</option>
+              <option value="L" {% if jemaat.jenis_kelamin == 'L' %}selected{% endif %}>Laki-laki</option>
+              <option value="P" {% if jemaat.jenis_kelamin == 'P' %}selected{% endif %}>Perempuan</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tanggal Lahir</label>
+            <input type="date" name="tanggal_lahir" class="form-control" value="{% if jemaat.tanggal_lahir %}{{ jemaat.tanggal_lahir|date:'Y-m-d' }}{% endif %}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tempat Lahir</label>
+            <input type="text" name="tempat_lahir" class="form-control" value="{{ jemaat.tempat_lahir|default:'' }}">
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>NIK</label>
+            <input type="text" name="nik" class="form-control" value="{{ jemaat.nik|default:'' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Status Baptis</label>
+            <select name="status_baptis" class="form-control">
+              <option value="belum" {% if jemaat.status_baptis == 'belum' %}selected{% endif %}>Belum</option>
+              <option value="sudah" {% if jemaat.status_baptis == 'sudah' %}selected{% endif %}>Sudah</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Komisi</label>
+            <select name="komisi" class="form-control">
+              <option value="semua" {% if jemaat.komisi == 'semua' %}selected{% endif %}>Semua</option>
+              <option value="sekolah_minggu" {% if jemaat.komisi == 'sekolah_minggu' %}selected{% endif %}>Sekolah Minggu</option>
+              <option value="pemuda_remaja" {% if jemaat.komisi == 'pemuda_remaja' %}selected{% endif %}>Pemuda Remaja</option>
+              <option value="wanita" {% if jemaat.komisi == 'wanita' %}selected{% endif %}>Wanita</option>
+              <option value="pria" {% if jemaat.komisi == 'pria' %}selected{% endif %}>Pria</option>
+            </select>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Telepon</label>
+            <input type="text" name="telepon" class="form-control" value="{{ jemaat.telepon|default:'' }}">
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" class="form-control" value="{{ jemaat.email|default:'' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Status</label>
+            <select name="status" class="form-control">
+              <option value="aktif" {% if jemaat.status == 'aktif' %}selected{% endif %}>Aktif</option>
+              <option value="nonaktif" {% if jemaat.status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+              <option value="meninggal" {% if jemaat.status == 'meninggal' %}selected{% endif %}>Meninggal</option>
+              <option value="pindah" {% if jemaat.status == 'pindah' %}selected{% endif %}>Pindah</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Alamat</label>
+        <textarea name="alamat" class="form-control" rows="2">{{ jemaat.alamat|default:'' }}</textarea>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Kota</label>
+            <input type="text" name="kota" class="form-control" value="{{ jemaat.kota|default:'' }}">
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Kode Pos</label>
+            <input type="text" name="kode_pos" class="form-control" value="{{ jemaat.kode_pos|default:'' }}">
+          </div>
+        </div>
+      </div>
+      
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tanggal Bergabung</label>
+            <input type="date" name="tanggal_bergabung" class="form-control" value="{% if jemaat.tanggal_bergabung %}{{ jemaat.tanggal_bergabung|date:'Y-m-d' }}{% endif %}">
+          </div>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Catatan</label>
+        <textarea name="catatan" class="form-control" rows="3">{{ jemaat.catatan|default:'' }}</textarea>
+      </div>
+    </div>
+    
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-save"></i> Simpan
+      </button>
+      <a href="{% url 'jemaat_list' %}" class="btn btn-secondary float-right">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

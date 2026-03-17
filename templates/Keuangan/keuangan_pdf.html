@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            font-size: 10px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 12px;
+            margin: 0;
+        }
+        .summary {
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #f0f0f0;
+            border-radius: 5px;
+        }
+        .summary p {
+            margin: 5px 0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background-color: #366092;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
+        .pemasukan {
+            color: green;
+        }
+        .pengeluaran {
+            color: red;
+        }
+        .footer {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 9px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>LAPORAN KEUANGAN GEREJA</h1>
+        <p>Gereja Kebangunan Kalam Allah Indonesia - Jemaat Dilang Puti</p>
+        <p>Tanggal: {% now "d F Y" %}</p>
+    </div>
+    
+    <div class="summary">
+        <p><strong>Ringkasan:</strong></p>
+        <p class="pemasukan">Total Pemasukan: Rp {{ total_pemasukan|floatformat:0 }}</p>
+        <p class="pengeluaran">Total Pengeluaran: Rp {{ total_pengeluaran|floatformat:0 }}</p>
+        <p><strong>Saldo Akhir: Rp {{ saldo|floatformat:0 }}</strong></p>
+    </div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th class="text-center" style="width: 30px;">No</th>
+                <th style="width: 80px;">Kode</th>
+                <th style="width: 70px;">Tanggal</th>
+                <th style="width: 70px;">Jenis</th>
+                <th>Nama/Pihak</th>
+                <th style="width: 80px;">Kategori</th>
+                <th style="width: 60px;">Metode</th>
+                <th class="text-right" style="width: 100px;">Jumlah</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for k in queryset %}
+            <tr>
+                <td class="text-center">{{ forloop.counter }}</td>
+                <td>{{ k.kode_transaksi }}</td>
+                <td>{{ k.tanggal|date:"d/m/Y" }}</td>
+                <td>{{ k.get_jenis_display }}</td>
+                <td>{{ k.nama_pihak|default:"-" }}</td>
+                <td>{{ k.get_kategori_display }}</td>
+                <td>{{ k.get_metode_pembayaran_display }}</td>
+                <td class="text-right {% if k.jenis == 'pemasukan' %}pemasukan{% else %}pengeluaran{% endif %}">
+                    Rp {{ k.jumlah|floatformat:0 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        <p>Dicetak pada: {% now "d F Y H:i:s" %}</p>
+    </div>
+</body>
+</html>
