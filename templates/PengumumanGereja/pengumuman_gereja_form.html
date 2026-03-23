@@ -19,7 +19,7 @@
             <div class="row">
                 <div class="col-md-12">
                     <div class="form-group">
-                        <label for="judul">Judul Pengumuman <span class="text-danger">*</span></label>
+                        <label for="judul">Judul Pengumuman</label>
                         <input type="text" class="form-control" id="judul" name="judul" value="{{ pengumuman.judul|default:'' }}" required>
                     </div>
                 </div>
@@ -28,7 +28,7 @@
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="tanggal_mulai">Tanggal Mulai <span class="text-danger">*</span></label>
+                        <label for="tanggal_mulai">Tanggal Mulai</label>
                         <input type="datetime-local" class="form-control" id="tanggal_mulai" name="tanggal_mulai" value="{{ pengumuman.tanggal_mulai|default:''|date:'Y-m-d\\TH:i' }}" required>
                     </div>
                 </div>

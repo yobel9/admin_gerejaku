@@ -1,107 +1,24 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <meta charset="UTF-8">
-    <title>{{ title }}</title>
+    <meta charset="utf-8">
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: Helvetica, Arial, sans-serif;
             font-size: 10px;
-            padding: 20px;
         }
-        .no-print {
-            margin-bottom: 20px;
-        }
-        .no-print button {
-            padding: 8px 16px;
-            background-color: #366092;
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
-            margin-right: 10px;
-        }
-        .no-print button:hover {
-            background-color: #2a4a70;
-        }
-        
-        /* Header */
         .header {
             text-align: center;
             margin-bottom: 20px;
-            border-bottom: 2px solid #366092;
-            padding-bottom: 10px;
         }
-        .header-table {
-            width: 100%;
-            border-collapse: collapse;
+        .header h1 {
+            font-size: 18px;
+            margin-bottom: 5px;
         }
-        .header-table td {
-            vertical-align: middle;
+        .header p {
+            font-size: 12px;
+            margin: 0;
         }
-        .logo-cell {
-            width: 80px;
-            text-align: center;
-        }
-        .logo {
-            width: 70px;
-            height: 70px;
-        }
-        .church-info {
-            text-align: left;
-            padding-left: 15px;
-        }
-        .church-name {
-            font-size: 16px;
-            font-weight: bold;
-            color: #366092;
-        }
-        .church-location {
-            font-size: 14px;
-            font-weight: bold;
-        }
-        .church-address {
-            font-size: 11px;
-            color: #666;
-        }
-        
-        h1 {
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 15px;
-            margin-top: 10px;
-            color: #333;
-        }
-        
-        /* Filter info */
-        .filter-info {
-            text-align: center;
-            font-size: 11px;
-            color: #666;
-            margin-bottom: 10px;
-            font-style: italic;
-        }
-        
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-        th, td {
-            border: 1px solid #000;
-            padding: 5px;
-            text-align: left;
-        }
-        th {
-            background-color: #366092;
-            color: white;
-            font-size: 9px;
-        }
-        tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-        
-        /* Summary */
         .summary {
             margin-bottom: 20px;
             padding: 10px;
@@ -111,119 +28,92 @@
         .summary p {
             margin: 5px 0;
         }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th {
+            background-color: #366092;
+            color: white;
+            padding: 8px;
+            text-align: left;
+            font-weight: bold;
+        }
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-center {
+            text-align: center;
+        }
         .pemasukan {
             color: green;
-            font-weight: bold;
         }
         .pengeluaran {
             color: red;
-            font-weight: bold;
         }
-        
-        /* Footer */
         .footer {
             margin-top: 20px;
             text-align: right;
-            font-size: 10px;
+            font-size: 9px;
             color: #666;
-        }
-        
-        @media print {
-            .no-print {
-                display: none;
-            }
-            body {
-                padding: 0;
-            }
         }
     </style>
 </head>
 <body>
-    <div class="no-print">
-        <a id="backLink" href="#" style="text-decoration: none;">
-            <button>← Kembali ke Daftar Keuangan</button>
-        </a>
-        <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    <div class="header">
+        <h1>LAPORAN KEUANGAN GEREJA</h1>
+        <p>Gereja Kebangunan Kalam Allah Indonesia - Jemaat Dilang Puti</p>
+        <p>Tanggal: {% now "d F Y" %}</p>
     </div>
-
-    <table class="header-table">
-        <tr>
-            <td class="logo-cell">
-                {% if pengaturan and pengaturan.logo %}
-                <img src="{{ pengaturan.logo.url }}" class="logo" alt="Logo">
-                {% else %}
-                <div class="logo" style="width:70px;height:70px;background:#366092;color:white;display:flex;align-items:center;justify-content:center;">GK</div>
-                {% endif %}
-            </td>
-            <td class="church-info">
-                <div class="church-name">{{ pengaturan.nama_gereja|default:"Gereja" }}</div>
-                <div class="church-location">{{ pengaturan.alamat|default:"" }}</div>
-                <div class="church-address">Telp: {{ pengaturan.telepon|default:"" }} | Email: {{ pengaturan.email|default:"" }}</div>
-            </td>
-        </tr>
-    </table>
-    
-    <h1>LAPORAN KEUANGAN GEREJA{% if filter_info %}{{ filter_info }}{% endif %}</h1>
-    
-    {% if filter_info %}
-    <div class="filter-info">Filter: {{ filter_info }}</div>
-    {% endif %}
     
     <div class="summary">
         <p><strong>Ringkasan:</strong></p>
         <p class="pemasukan">Total Pemasukan: Rp {{ total_pemasukan|floatformat:0 }}</p>
         <p class="pengeluaran">Total Pengeluaran: Rp {{ total_pengeluaran|floatformat:0 }}</p>
-        <p><strong>Saldo: Rp {{ saldo|floatformat:0 }}</strong></p>
+        <p><strong>Saldo Akhir: Rp {{ saldo|floatformat:0 }}</strong></p>
     </div>
     
     <table>
         <thead>
             <tr>
-                <th>No</th>
-                <th>Kode</th>
-                <th>Tanggal</th>
-                <th>Jenis</th>
+                <th class="text-center" style="width: 30px;">No</th>
+                <th style="width: 80px;">Kode</th>
+                <th style="width: 70px;">Tanggal</th>
+                <th style="width: 70px;">Jenis</th>
                 <th>Nama/Pihak</th>
-                <th>Kategori</th>
-                <th>Metode</th>
-                <th>Jumlah</th>
-                <th>Status</th>
+                <th style="width: 80px;">Kategori</th>
+                <th style="width: 60px;">Metode</th>
+                <th class="text-right" style="width: 100px;">Jumlah</th>
             </tr>
         </thead>
         <tbody>
             {% for k in queryset %}
             <tr>
-                <td>{{ forloop.counter }}</td>
+                <td class="text-center">{{ forloop.counter }}</td>
                 <td>{{ k.kode_transaksi }}</td>
-                <td>{{ k.tanggal|date:"d M Y" }}</td>
-                <td>
-                    {% if k.jenis == 'pemasukan' %}
-                    <span class="pemasukan">Pemasukan</span>
-                    {% else %}
-                    <span class="pengeluaran">Pengeluaran</span>
-                    {% endif %}
-                </td>
+                <td>{{ k.tanggal|date:"d/m/Y" }}</td>
+                <td>{{ k.get_jenis_display }}</td>
                 <td>{{ k.nama_pihak|default:"-" }}</td>
-                <td>{{ k.get_kategori_display|default:"-" }}</td>
-                <td>{{ k.get_metode_pembayaran_display|default:"-" }}</td>
-                <td>Rp {{ k.jumlah|floatformat:0 }}</td>
-                <td>{{ k.get_status_display }}</td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="9" style="text-align: center;">Tidak ada data</td>
+                <td>{{ k.get_kategori_display }}</td>
+                <td>{{ k.get_metode_pembayaran_display }}</td>
+                <td class="text-right {% if k.jenis == 'pemasukan' %}pemasukan{% else %}pengeluaran{% endif %}">
+                    Rp {{ k.jumlah|floatformat:0 }}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
     
     <div class="footer">
-        <p>Dicetak pada: {% now "d F Y H:i" %}</p>
+        <p>Dicetak pada: {% now "d F Y H:i:s" %}</p>
     </div>
-    
-    <script>
-        // Kembali ke halaman sebelumnya
-        document.getElementById('backLink').href = document.referrer || '/keuangan/';
-    </script>
 </body>
 </html>

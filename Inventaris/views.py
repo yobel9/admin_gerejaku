@@ -33,7 +33,7 @@ def inventaris_list(request):
             Q(nama_barang__icontains=search)
         )
     
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     

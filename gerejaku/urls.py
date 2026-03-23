@@ -4,9 +4,9 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
 
-from core.views import dashboard, login_view, logout_view, pengaturan_view
+from core.views import dashboard, login_view, logout_view
 from Jemaat.views import (
-    jemaat_list, jemaat_detail, jemaat_create, jemaat_edit, jemaat_delete,
+    jemaat_list, jemaat_create, jemaat_edit, jemaat_delete,
     export_excel as export_jemaat_excel, export_pdf as export_jemaat_pdf,
     import_excel, download_template
 )
@@ -45,11 +45,9 @@ urlpatterns = [
     
     # Dashboard
     path('', dashboard, name='dashboard'),
-    path('pengaturan/', pengaturan_view, name='pengaturan'),
     
     # Jemaat
     path('jemaat/', jemaat_list, name='jemaat_list'),
-    path('jemaat/detail/<int:pk>/', jemaat_detail, name='jemaat_detail'),
     path('jemaat/create/', jemaat_create, name='jemaat_create'),
     path('jemaat/edit/<int:pk>/', jemaat_edit, name='jemaat_edit'),
     path('jemaat/delete/<int:pk>/', jemaat_delete, name='jemaat_delete'),

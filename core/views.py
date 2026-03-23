@@ -107,9 +107,6 @@ def dashboard(request):
         tanggal__year=today.year
     ).aggregate(total=Sum('jumlah'))['total'] or 0
     
-    # Get church settings
-    pengaturan = Pengaturan.objects.filter(utama=True).first()
-    
     context = {
         'total_jemaat': total_jemaat,
         'total_pengumuman': total_pengumuman,
@@ -122,60 +119,6 @@ def dashboard(request):
         'total_pemasukan': total_pemasukan,
         'total_pengeluaran': total_pengeluaran,
         'saldo_bulan_ini': total_pemasukan - total_pengeluaran,
-        'pengaturan': pengaturan,
     }
     
     return render(request, 'core/dashboard.html', context)
-
-
-@login_required
-def pengaturan_view(request):
-    """View and edit church settings - Hanya bisa diakses oleh admin"""
-    # Cek apakah user adalah admin
-    try:
-        profile = request.user.profile
-        if profile.role != 'admin':
-            messages.error(request, 'Anda tidak memiliki akses ke pengaturan!')
-            return redirect('dashboard')
-    except:
-        messages.error(request, 'Anda tidak memiliki akses ke pengaturan!')
-        return redirect('dashboard')
-    
-    pengaturan = Pengaturan.objects.filter(utama=True).first()
-    
-    if request.method == 'POST':
-        if pengaturan:
-            pengaturan.nama_gereja = request.POST.get('nama_gereja')
-            pengaturan.alamat = request.POST.get('alamat')
-            pengaturan.telepon = request.POST.get('telepon')
-            pengaturan.email = request.POST.get('email')
-            pengaturan.website = request.POST.get('website')
-            pengaturan.facebook = request.POST.get('facebook')
-            pengaturan.instagram = request.POST.get('instagram')
-            pengaturan.youtube = request.POST.get('youtube')
-            
-            if request.FILES.get('logo'):
-                pengaturan.logo = request.FILES.get('logo')
-            if request.FILES.get('favicon'):
-                pengaturan.favicon = request.FILES.get('favicon')
-            
-            pengaturan.save()
-            messages.success(request, 'Pengaturan berhasil diperbarui!')
-        else:
-            Pengaturan.objects.create(
-                nama_gereja=request.POST.get('nama_gereja'),
-                alamat=request.POST.get('alamat'),
-                telepon=request.POST.get('telepon'),
-                email=request.POST.get('email'),
-                website=request.POST.get('website'),
-                facebook=request.POST.get('facebook'),
-                instagram=request.POST.get('instagram'),
-                youtube=request.POST.get('youtube'),
-                logo=request.FILES.get('logo'),
-                favicon=request.FILES.get('favicon'),
-                utama=True
-            )
-            messages.success(request, 'Pengaturan berhasil dibuat!')
-        return redirect('pengaturan')
-    
-    return render(request, 'core/pengaturan.html', {'pengaturan': pengaturan})

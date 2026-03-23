@@ -22,8 +22,8 @@
       
       <!-- Jenis Ibadah -->
       <div class="form-group">
-        <label>Jenis Ibadah <span class="text-danger">*</span></label>
-        <select name="jenis_ibadah" id="jenis_ibadah" class="form-control" onchange="toggleFields()" required>
+        <label>Jenis Ibadah *</label>
+        <select name="jenis_ibadah" id="jenis_ibadah" class="form-control" onchange="toggleFields()">
           <option value="rutin" {% if jadwal.jenis_ibadah == 'rutin' %}selected{% endif %}>Ibadah Rutin</option>
           <option value="khusus" {% if jadwal.jenis_ibadah == 'khusus' %}selected{% endif %}>Ibadah Khusus</option>
         </select>

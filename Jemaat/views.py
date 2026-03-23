@@ -1,5 +1,4 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse, HttpResponse
@@ -39,7 +38,7 @@ def jemaat_list(request):
         )
     
     # Pagination
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -54,39 +53,11 @@ def jemaat_list(request):
 
 
 @login_required
-def jemaat_detail(request, pk):
-    """Show Jemaat detail"""
-    jemaat = get_object_or_404(Jemaat, pk=pk)
-    return render(request, 'Jemaat/jemaat_detail.html', {'jemaat': jemaat})
-
-
-@login_required
 def jemaat_create(request):
     """Create new Jemaat"""
     from datetime import datetime
     
     if request.method == 'POST':
-        # Validation: Check required fields
-        errors = []
-        
-        if not request.POST.get('nama_lengkap'):
-            errors.append('Nama Lengkap wajib diisi')
-        if not request.POST.get('jenis_kelamin'):
-            errors.append('Jenis Kelamin wajib diisi')
-        if not request.POST.get('tanggal_lahir'):
-            errors.append('Tanggal Lahir wajib diisi')
-        if not request.POST.get('tempat_lahir'):
-            errors.append('Tempat Lahir wajib diisi')
-        if not request.POST.get('alamat'):
-            errors.append('Alamat wajib diisi')
-        if not request.POST.get('tanggal_bergabung'):
-            errors.append('Tanggal Bergabung wajib diisi')
-        
-        if errors:
-            for error in errors:
-                messages.error(request, error)
-            return render(request, 'Jemaat/jemaat_form.html', {'action': 'create'})
-        
         try:
             tanggal_lahir_str = request.POST.get('tanggal_lahir')
             tanggal_bergabung_str = request.POST.get('tanggal_bergabung')
@@ -100,18 +71,12 @@ def jemaat_create(request):
             if tanggal_bergabung_str:
                 tanggal_bergabung = datetime.strptime(tanggal_bergabung_str, '%Y-%m-%d').date()
             
-            # Check for duplicate NIK if provided
-            nik = request.POST.get('nik')
-            if nik and Jemaat.objects.filter(nik=nik).exists():
-                messages.error(request, 'NIK sudah terdaftar')
-                return render(request, 'Jemaat/jemaat_form.html', {'action': 'create'})
-            
             jemaat = Jemaat.objects.create(
                 nama_lengkap=request.POST.get('nama_lengkap'),
                 jenis_kelamin=request.POST.get('jenis_kelamin'),
                 tanggal_lahir=tanggal_lahir,
                 tempat_lahir=request.POST.get('tempat_lahir'),
-                nik=nik,
+                nik=request.POST.get('nik'),
                 status_baptis=request.POST.get('status_baptis'),
                 komisi=request.POST.get('komisi'),
                 telepon=request.POST.get('telepon'),
@@ -169,22 +134,6 @@ def jemaat_edit(request, pk):
             jemaat.save()
             
             messages.success(request, f'Data jemaat {jemaat.nama_lengkap} berhasil diperbarui!')
-            # Preserve the query string (komisi, status, search)
-            query_string = request.GET.urlencode()
-            # Debug: print query_string
-            # print(f"DEBUG: query_string = {query_string}")
-            if query_string:
-                return redirect(f'{reverse("jemaat_list")}?{query_string}')
-            # Try to get the referer URL and preserve filters
-            referer = request.META.get('HTTP_REFERER', '')
-            if 'komisi=' in referer or 'status=' in referer or 'search=' in referer:
-                # Extract query string from referer
-                if '?' in referer:
-                    # Get the query part and redirect properly
-                    from urllib.parse import urlparse, parse_qs
-                    parsed = urlparse(referer)
-                    if parsed.query:
-                        return redirect(f'{reverse("jemaat_list")}?{parsed.query}')
             return redirect('jemaat_list')
         except Exception as e:
             messages.error(request, f'Error: {str(e)}')

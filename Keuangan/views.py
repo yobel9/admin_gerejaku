@@ -47,7 +47,7 @@ def keuangan_list(request):
     total_pemasukan = queryset.filter(jenis='pemasukan', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
     total_pengeluaran = queryset.filter(jenis='pengeluaran', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
     
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -178,26 +178,7 @@ def keuangan_detail(request, pk):
 @login_required
 def export_keuangan_excel(request):
     """Export Keuangan to Excel"""
-    # Get filter parameters from request
-    jenis = request.GET.get('jenis')
-    status = request.GET.get('status')
-    tanggal_awal = request.GET.get('tanggal_awal')
-    tanggal_akhir = request.GET.get('tanggal_akhir')
-    
     queryset = LaporanKeuangan.objects.all()
-    
-    # Apply same filters as list view (handle empty string and None)
-    if jenis and jenis != '' and jenis != 'None':
-        queryset = queryset.filter(jenis=jenis)
-    
-    if status and status != '' and status != 'None':
-        queryset = queryset.filter(status=status)
-    
-    if tanggal_awal and tanggal_awal != '' and tanggal_awal.lower() != 'none':
-        queryset = queryset.filter(tanggal__gte=tanggal_awal)
-    
-    if tanggal_akhir and tanggal_akhir != '' and tanggal_akhir.lower() != 'none':
-        queryset = queryset.filter(tanggal__lte=tanggal_akhir)
     
     wb = Workbook()
     ws = wb.active
@@ -237,34 +218,11 @@ def export_keuangan_excel(request):
 @login_required
 def export_keuangan_pdf(request):
     """Export Keuangan to PDF - using browser print"""
-    # Get filter parameters from request
-    jenis = request.GET.get('jenis')
-    status = request.GET.get('status')
-    tanggal_awal = request.GET.get('tanggal_awal')
-    tanggal_akhir = request.GET.get('tanggal_akhir')
-    
     queryset = LaporanKeuangan.objects.all()
-    
-    # Apply same filters as list view (handle empty string and None)
-    if jenis and jenis != '' and jenis != 'None':
-        queryset = queryset.filter(jenis=jenis)
-    
-    if status and status != '' and status != 'None':
-        queryset = queryset.filter(status=status)
-    
-    if tanggal_awal and tanggal_awal != '' and tanggal_awal.lower() != 'none':
-        queryset = queryset.filter(tanggal__gte=tanggal_awal)
-    
-    if tanggal_akhir and tanggal_akhir != '' and tanggal_akhir.lower() != 'none':
-        queryset = queryset.filter(tanggal__lte=tanggal_akhir)
     
     # Calculate totals
     total_pemasukan = queryset.filter(jenis='pemasukan', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
     total_pengeluaran = queryset.filter(jenis='pengeluaran', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
-    
-    # Get pengaturan for header
-    from core.models import Pengaturan
-    pengaturan = Pengaturan.objects.filter(utama=True).first()
     
     context = {
         'queryset': queryset,
@@ -272,8 +230,11 @@ def export_keuangan_pdf(request):
         'total_pengeluaran': total_pengeluaran,
         'saldo': total_pemasukan - total_pengeluaran,
         'title': 'Laporan Keuangan Gereja',
-        'pengaturan': pengaturan,
-        'filter_info': f"{' - ' + jenis.upper() if jenis else ''}{' (' + tanggal_awal + ' - ' + tanggal_akhir + ')' if tanggal_awal or tanggal_akhir else ''}",
+        'church_name': settings.CHURCH_NAME,
+        'church_location': settings.CHURCH_LOCATION,
+        'church_address': settings.CHURCH_ADDRESS,
+        'church_phone': settings.CHURCH_PHONE,
+        'church_email': settings.CHURCH_EMAIL,
     }
     
     # Return HTML that can be printed to PDF from browser

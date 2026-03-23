@@ -132,11 +132,7 @@
         <table class="header-table">
             <tr>
                 <td class="logo-cell">
-                    {% if pengaturan and pengaturan.logo %}
-                    <img src="{{ pengaturan.logo.url }}" alt="Logo" class="logo">
-                    {% else %}
                     <img src="/media/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
-                    {% endif %}
                 </td>
                 <td class="church-info">
                     <div class="church-name">{{ church_name }}</div>

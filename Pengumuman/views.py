@@ -36,7 +36,7 @@ def pengumuman_list(request):
         )
     
     # Pagination
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -390,7 +390,7 @@ def event_list(request):
         queryset = queryset.filter(prioritas=prioritas)
     
     # Pagination
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -561,7 +561,7 @@ def pengumuman_gereja_list(request):
         queryset = queryset.filter(prioritas=prioritas)
     
     # Pagination
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     

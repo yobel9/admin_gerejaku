@@ -195,7 +195,6 @@
             </a>
           </li>
           
-          {% if user_role == 'admin' %}
           <!-- User Management -->
           <li class="nav-item">
             <a href="{% url 'user_management' %}" class="nav-link {% if 'user' in request.resolver_match.url_name and 'management' in request.resolver_match.url_name %}active{% endif %}">
@@ -203,15 +202,6 @@
               <p>Manajemen User</p>
             </a>
           </li>
-          
-          <!-- Pengaturan -->
-          <li class="nav-item">
-            <a href="{% url 'pengaturan' %}" class="nav-link {% if 'pengaturan' in request.resolver_match.url_name %}active{% endif %}">
-              <i class="nav-icon fas fa-cog"></i>
-              <p>Pengaturan</p>
-            </a>
-          </li>
-          {% endif %}
         </ul>
       </nav>
       <!-- /.sidebar-menu -->

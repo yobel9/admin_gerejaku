@@ -14,10 +14,10 @@
       <a href="{% url 'keuangan_create' %}" class="btn btn-primary btn-sm">
         <i class="fas fa-plus"></i> Tambah
       </a>
-      <a href="{% url 'export_keuangan_excel' %}?jenis={{ jenis }}&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}" class="btn btn-success btn-sm">
+      <a href="{% url 'export_keuangan_excel' %}" class="btn btn-success btn-sm">
         <i class="fas fa-file-export"></i> Excel
       </a>
-      <a href="{% url 'export_keuangan_pdf' %}?jenis={{ jenis }}&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}" class="btn btn-danger btn-sm">
+      <a href="{% url 'export_keuangan_pdf' %}" class="btn btn-danger btn-sm">
         <i class="fas fa-file-pdf"></i> PDF
       </a>
     </div>
@@ -67,7 +67,6 @@
         <input type="date" name="tanggal_akhir" class="form-control" value="{{ tanggal_akhir|default:'' }}">
       </div>
       <button type="submit" class="btn btn-primary">Filter</button>
-      <a href="{% url 'keuangan_list' %}" class="btn btn-secondary ml-2">Reset</a>
     </form>
     
     <table class="table table-bordered table-striped datatable">

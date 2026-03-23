@@ -13,20 +13,10 @@ from .models import Profile, UserActivity
 
 @login_required
 def user_management(request):
-    """List all Users - Hanya bisa diakses oleh admin"""
-    # Cek apakah user adalah admin
-    try:
-        profile = request.user.profile
-        if profile.role != 'admin':
-            messages.error(request, 'Anda tidak memiliki akses ke halaman manajemen user!')
-            return redirect('dashboard')
-    except:
-        messages.error(request, 'Anda tidak memiliki akses ke halaman manajemen user!')
-        return redirect('dashboard')
-    
+    """List all Users"""
     search = request.GET.get('search')
     
-    queryset = User.objects.all().select_related('profile').order_by('id')
+    queryset = User.objects.all().select_related('profile')
     
     if search:
         queryset = queryset.filter(
@@ -36,7 +26,7 @@ def user_management(request):
             Q(email__icontains=search)
         )
     
-    paginator = Paginator(queryset, 50)
+    paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     
@@ -50,17 +40,7 @@ def user_management(request):
 
 @login_required
 def user_create(request):
-    """Create new User - Hanya bisa diakses oleh admin"""
-    # Cek apakah user adalah admin
-    try:
-        profile = request.user.profile
-        if profile.role != 'admin':
-            messages.error(request, 'Anda tidak memiliki akses untuk membuat user!')
-            return redirect('dashboard')
-    except:
-        messages.error(request, 'Anda tidak memiliki akses untuk membuat user!')
-        return redirect('dashboard')
-    
+    """Create new User"""
     if request.method == 'POST':
         try:
             user = User.objects.create_user(
@@ -95,17 +75,7 @@ def user_create(request):
 
 @login_required
 def user_edit(request, pk):
-    """Edit User - Hanya bisa diakses oleh admin"""
-    # Cek apakah user adalah admin
-    try:
-        profile = request.user.profile
-        if profile.role != 'admin':
-            messages.error(request, 'Anda tidak memiliki akses untuk mengedit user!')
-            return redirect('dashboard')
-    except:
-        messages.error(request, 'Anda tidak memiliki akses untuk mengedit user!')
-        return redirect('dashboard')
-    
+    """Edit User"""
     user = get_object_or_404(User, pk=pk)
     profile, created = Profile.objects.get_or_create(user=user)
     
@@ -149,34 +119,14 @@ def user_edit(request, pk):
 
 @login_required
 def user_delete(request, pk):
-    """Delete User - Hanya bisa diakses oleh admin"""
-    # Cek apakah user adalah admin
-    try:
-        profile = request.user.profile
-        if profile.role != 'admin':
-            messages.error(request, 'Anda tidak memiliki akses untuk menghapus user!')
-            return redirect('dashboard')
-    except:
-        messages.error(request, 'Anda tidak memiliki akses untuk menghapus user!')
-        return redirect('dashboard')
-    
+    """Delete User"""
     if request.method == 'POST':
         user = get_object_or_404(User, pk=pk)
         username = user.username
         
-        # Cek jika user mencoba menghapus dirinya sendiri
         if user == request.user:
             messages.error(request, 'Anda tidak dapat menghapus akun sendiri!')
             return redirect('user_management')
-        
-        # Cek jika user yang akan dihapus adalah admin
-        try:
-            user_profile = user.profile
-            if user_profile.role == 'admin':
-                messages.error(request, 'Anda tidak dapat menghapus user dengan role Administrator!')
-                return redirect('user_management')
-        except:
-            pass
         
         user.delete()
         messages.success(request, f'User "{username}" berhasil dihapus!')
