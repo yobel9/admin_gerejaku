@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Pengumuman Gereja{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Pengumuman Gereja</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Data Pengumuman Gereja</h3>
+                <div class="card-tools">
+                    <a href="{% url 'pengumuman_gereja_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus"></i> Tambah Pengumuman
+                    </a>
+                    <a href="{% url 'export_pengumuman_gereja_excel' %}" class="btn btn-success btn-sm">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </a>
+                    <a href="{% url 'export_pengumuman_gereja_pdf' %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Filters -->
+                <form method="GET" class="mb-3">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <input type="text" name="search" class="form-control" placeholder="Cari judul..." value="{{ search|default:'' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <select name="status" class="form-control">
+                                <option value="">-- Semua Status --</option>
+                                <option value="draft" {% if status == 'draft' %}selected{% endif %}>Draft</option>
+                                <option value="published" {% if status == 'published' %}selected{% endif %}>Dipublish</option>
+                                <option value="archived" {% if status == 'archived' %}selected{% endif %}>Diarsipkan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <select name="prioritas" class="form-control">
+                                <option value="">-- Semua Prioritas --</option>
+                                <option value="tinggi" {% if prioritas == 'tinggi' %}selected{% endif %}>Tinggi</option>
+                                <option value="normal" {% if prioritas == 'normal' %}selected{% endif %}>Normal</option>
+                                <option value="rendah" {% if prioritas == 'rendah' %}selected{% endif %}>Rendah</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary btn-block"><i class="fas fa-search"></i> Filter</button>
+                        </div>
+                    </div>
+                </form>
+                
+                <table id="datatable" class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Judul</th>
+                            <th>Tanggal Mulai</th>
+                            <th>Tanggal Selesai</th>
+                            <th>Prioritas</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pengumuman in page_obj %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ pengumuman.judul }}</td>
+                            <td>{{ pengumuman.tanggal_mulai|date:"d/m/Y H:i" }}</td>
+                            <td>{{ pengumuman.tanggal_selesai|date:"d/m/Y H:i"|default:"-" }}</td>
+                            <td>
+                                {% if pengumuman.prioritas == 'tinggi' %}
+                                <span class="badge badge-danger">Tinggi</span>
+                                {% elif pengumuman.prioritas == 'normal' %}
+                                <span class="badge badge-primary">Normal</span>
+                                {% else %}
+                                <span class="badge badge-secondary">Rendah</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if pengumuman.status == 'draft' %}
+                                <span class="badge badge-warning">Draft</span>
+                                {% elif pengumuman.status == 'published' %}
+                                <span class="badge badge-success">Dipublish</span>
+                                {% else %}
+                                <span class="badge badge-secondary">Diarsipkan</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'pengumuman_gereja_detail' pengumuman.pk %}" class="btn btn-info btn-sm" title="Detail">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'pengumuman_gereja_edit' pengumuman.pk %}" class="btn btn-warning btn-sm" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-success btn-sm" title="Share WhatsApp" onclick="shareWhatsApp({{ pengumuman.pk }})">
+                                    <i class="fab fa-whatsapp"></i>
+                                </button>
+                                <a href="{% url 'pengumuman_gereja_delete' pengumuman.pk %}" class="btn btn-danger btn-sm" title="Hapus" onclick="return confirm('Apakah Anda yakin ingin menghapus pengumuman ini?')">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">Tidak ada data</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                <!-- Pagination -->
+                {% if page_obj.has_other_pages %}
+                <div class="pagination justify-content-center mt-3">
+                    {% if page_obj.has_previous %}
+                    <a href="?page=1" class="page-link">Pertama</a>
+                    <a href="?page={{ page_obj.previous_page_number }}" class="page-link">Sebelumnya</a>
+                    {% endif %}
+                    
+                    <span class="page-link">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span>
+                    
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="page-link">Berikutnya</a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}" class="page-link">Terakhir</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function shareWhatsApp(pk) {
+    var btn = event.currentTarget;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    fetch('/pengumuman-gereja/json/' + pk + '/')
+        .then(response => response.json())
+        .then(data => {
+            let message = "";
+            
+            // Header - bold
+            message += "*PENGUMUMAN GEREJA*";
+            message += "\n";
+            message += "_" + data.judul + "_";
+            message += "\n";
+            
+            // Tanggal
+            if (data.tanggal_mulai) {
+                message += "Tanggal : " + data.tanggal_mulai;
+                message += "\n";
+            }
+            
+            // Deskripsi
+            if (data.deskripsi) {
+                message += "Deskripsi : " + data.deskripsi;
+                message += "\n";
+            }
+            message += "\n";
+            
+            // Footer
+            message += "_Disampaikan dari WebGerejaKu_";
+            
+            // Encode the message
+            let encodedMessage = encodeURIComponent(message);
+            window.open('https://wa.me/?text=' + encodedMessage, '_blank');
+            
+            btn.innerHTML = '<i class="fab fa-whatsapp"></i>';
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            btn.innerHTML = '<i class="fab fa-whatsapp"></i>';
+            alert('Gagal mengambil data');
+        });
+}
+</script>
+{% endblock %}

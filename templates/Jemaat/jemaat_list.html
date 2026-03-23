@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Data Jemaat{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Jemaat</li>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  $(function() {
+    // DataTable initialization
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Data Jemaat</h3>
+    <div class="card-tools">
+      <a href="{% url 'jemaat_create' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Tambah Jemaat
+      </a>
+      <a href="{% url 'download_jemaat_template' %}" class="btn btn-warning btn-sm">
+        <i class="fas fa-download"></i> Download Template
+      </a>
+      <a href="#" class="btn btn-success btn-sm" data-toggle="modal" data-target="#importModal">
+        <i class="fas fa-file-import"></i> Import Excel
+      </a>
+      <a href="{% url 'export_jemaat_excel' %}?komisi={{ komisi|default:'' }}&status={{ status|default:'' }}&search={{ search|default:'' }}" class="btn btn-info btn-sm">
+        <i class="fas fa-file-export"></i> Export Excel
+      </a>
+      <a href="{% url 'export_jemaat_pdf' %}?komisi={{ komisi|default:'' }}&status={{ status|default:'' }}&search={{ search|default:'' }}" class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </a>
+    </div>
+  </div>
+  
+  <!-- Filter Section -->
+  <div class="card-body">
+    <form method="GET" class="form-inline mb-3">
+      <div class="form-group mr-2">
+        <select name="komisi" class="form-control">
+          <option value="">-- Semua Komisi --</option>
+          <option value="sekolah_minggu" {% if komisi == 'sekolah_minggu' %}selected{% endif %}>Sekolah Minggu</option>
+          <option value="pemuda_remaja" {% if komisi == 'pemuda_remaja' %}selected{% endif %}>Pemuda Remaja</option>
+          <option value="wanita" {% if komisi == 'wanita' %}selected{% endif %}>Wanita</option>
+          <option value="pria" {% if komisi == 'pria' %}selected{% endif %}>Pria</option>
+        </select>
+      </div>
+      <div class="form-group mr-2">
+        <select name="status" class="form-control">
+          <option value="">-- Semua Status --</option>
+          <option value="aktif" {% if status == 'aktif' %}selected{% endif %}>Aktif</option>
+          <option value="nonaktif" {% if status == 'nonaktif' %}selected{% endif %}>Nonaktif</option>
+        </select>
+      </div>
+      <div class="form-group mr-2">
+        <input type="text" name="search" class="form-control" placeholder="Cari..." value="{{ search|default:'' }}">
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'jemaat_list' %}" class="btn btn-default ml-2">Reset</a>
+    </form>
+    
+    <!-- Data Table -->
+    <table id="jemaatTable" class="table table-bordered table-striped datatable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama Lengkap</th>
+          <th>Jenis Kelamin</th>
+          <th>Tanggal Lahir</th>
+          <th>NIK</th>
+          <th>Status Baptis</th>
+          <th>Komisi</th>
+          <th>Telepon</th>
+          <th>Email</th>
+          <th>Kota</th>
+          <th>Tanggal Bergabung</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for jemaat in page_obj %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ jemaat.nama_lengkap }}</td>
+          <td>
+            {% if jemaat.jenis_kelamin == 'L' %}
+              <span class="badge badge-primary">Laki-laki</span>
+            {% else %}
+              <span class="badge badge-info">Perempuan</span>
+            {% endif %}
+          </td>
+          <td>{{ jemaat.tanggal_lahir|date:'d M Y' }}</td>
+          <td>{{ jemaat.nik|default:'-' }}</td>
+          <td>
+            {% if jemaat.status_baptis == 'sudah' %}
+              <span class="badge badge-success">Sudah</span>
+            {% else %}
+              <span class="badge badge-warning">Belum</span>
+            {% endif %}
+          </td>
+          <td>{{ jemaat.get_komisi_display }}</td>
+          <td>{{ jemaat.telepon|default:'-' }}</td>
+          <td>{{ jemaat.email|default:'-' }}</td>
+          <td>{{ jemaat.kota|default:'-' }}</td>
+          <td>{{ jemaat.tanggal_bergabung|date:'d M Y' }}</td>
+          <td>
+            {% if jemaat.status == 'aktif' %}
+              <span class="badge badge-success">Aktif</span>
+            {% else %}
+              <span class="badge badge-secondary">Nonaktif</span>
+            {% endif %}
+          </td>
+            <td>
+            <a href="{% url 'jemaat_detail' jemaat.pk %}" class="btn btn-sm btn-info">
+              <i class="fas fa-eye"></i>
+            </a>
+            <a href="{% url 'jemaat_edit' jemaat.pk %}" class="btn btn-sm btn-warning">
+              <i class="fas fa-edit"></i>
+            </a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('{% url 'jemaat_delete' jemaat.pk %}', 'Jemaat {{ jemaat.nama_lengkap }} akan dihapus!')">
+              <i class="fas fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="mt-3">
+      <nav>
+        <ul class="pagination justify-content-center">
+          {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page=1">Pertama</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">Sebelumnya</a></li>
+          {% endif %}
+          
+          <li class="page-item active"><span class="page-link">Halaman {{ page_obj.number }} dari {{ page_obj.paginator.num_pages }}</span></li>
+          
+          {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Selanjutnya</a></li>
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Terakhir</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Import Modal -->
+<div class="modal fade" id="importModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Import Data Jemaat dari Excel</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form action="{% url 'import_jemaat_excel' %}" method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="file">Pilih File Excel</label>
+            <input type="file" name="file" class="form-control" accept=".xlsx,.xls" required>
+            <small class="form-text text-muted">Format: .xlsx atau .xls</small>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+          <button type="submit" class="btn btn-primary">Import</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

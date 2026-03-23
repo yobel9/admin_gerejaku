@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detail Transaksi Keuangan{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'keuangan_list' %}">Keuangan</a></li>
+<li class="breadcrumb-item active">Detail</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Detail Transaksi Keuangan</h3>
+    <div class="card-tools">
+      <a href="{% url 'keuangan_edit' keuangan.pk %}" class="btn btn-warning btn-sm">
+        <i class="fas fa-edit"></i> Edit
+      </a>
+      <a href="{% url 'keuangan_list' %}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left"></i> Kembali
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <table class="table table-borderless">
+          <tr>
+            <th width="35%">Kode Transaksi</th>
+            <td>: <strong>{{ keuangan.kode_transaksi }}</strong></td>
+          </tr>
+          <tr>
+            <th>Tanggal</th>
+            <td>: {{ keuangan.tanggal|date:"d M Y" }}</td>
+          </tr>
+          <tr>
+            <th>Jenis Transaksi</th>
+            <td>: 
+              {% if keuangan.jenis == 'pemasukan' %}
+                <span class="badge badge-success">Pemasukan</span>
+              {% else %}
+                <span class="badge badge-danger">Pengeluaran</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Nama/Pihak</th>
+            <td>: {{ keuangan.nama_pihak|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>Jumlah</th>
+            <td>: <strong>Rp {{ keuangan.jumlah|floatformat:0 }}</strong></td>
+          </tr>
+        </table>
+      </div>
+      <div class="col-md-6">
+        <table class="table table-borderless">
+          <tr>
+            <th width="35%">Kategori</th>
+            <td>: {{ keuangan.get_kategori_display|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>Metode Pembayaran</th>
+            <td>: {{ keuangan.get_metode_pembayaran_display|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>Status</th>
+            <td>: 
+              {% if keuangan.status == 'confirmed' %}
+                <span class="badge badge-success">Confirmed</span>
+              {% elif keuangan.status == 'draft' %}
+                <span class="badge badge-warning">Draft</span>
+              {% else %}
+                <span class="badge badge-danger">Cancelled</span>
+              {% endif %}
+            </td>
+          </tr>
+          <tr>
+            <th>Catatan</th>
+            <td>: {{ keuangan.catatan|default:"-" }}</td>
+          </tr>
+          <tr>
+            <th>Recorded By</th>
+            <td>: {{ keuangan.recorded_by.username|default:"-" }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    
+    {% if keuangan.file_bukti %}
+    <div class="row mt-3">
+      <div class="col-md-12">
+        <h5>Bukti Transaksi</h5>
+        <a href="{{ keuangan.file_bukti.url }}" target="_blank" class="btn btn-primary btn-sm">
+          <i class="fas fa-file"></i> Lihat Bukti
+        </a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

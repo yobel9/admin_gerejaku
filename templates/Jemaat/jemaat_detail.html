@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detail Jemaat{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'jemaat_list' %}">Jemaat</a></li>
+<li class="breadcrumb-item active">Detail</li>
+{% endblock %}
+
+{% block content %}
+<div class="card card-primary card-outline">
+    <div class="card-header">
+        <h3 class="card-title">Detail Jemaat: {{ jemaat.nama_lengkap }}</h3>
+        <div class="card-tools">
+            <a href="{% url 'jemaat_edit' jemaat.pk %}" class="btn btn-warning btn-sm">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="{% url 'jemaat_list' %}" class="btn btn-default btn-sm">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="35%" style="border-top: none;">Nama Lengkap</th>
+                        <td style="border-top: none;">{{ jemaat.nama_lengkap }}</td>
+                    </tr>
+                    <tr>
+                        <th>Jenis Kelamin</th>
+                        <td>
+                            {% if jemaat.jenis_kelamin == 'L' %}
+                                <span class="badge badge-primary">Laki-laki</span>
+                            {% else %}
+                                <span class="badge badge-info">Perempuan</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Tanggal Lahir</th>
+                        <td>{{ jemaat.tanggal_lahir|date:'d M Y' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tempat Lahir</th>
+                        <td>{{ jemaat.tempat_lahir }}</td>
+                    </tr>
+                    <tr>
+                        <th>NIK</th>
+                        <td>{{ jemaat.nik|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status Baptis</th>
+                        <td>
+                            {% if jemaat.status_baptis == 'sudah' %}
+                                <span class="badge badge-success">Sudah</span>
+                            {% else %}
+                                <span class="badge badge-warning">Belum</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Komisi</th>
+                        <td>{{ jemaat.get_komisi_display }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="col-md-6">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="35%" style="border-top: none;">Telepon</th>
+                        <td style="border-top: none;">{{ jemaat.telepon|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Email</th>
+                        <td>{{ jemaat.email|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Alamat</th>
+                        <td>{{ jemaat.alamat|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Kota</th>
+                        <td>{{ jemaat.kota|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Kode Pos</th>
+                        <td>{{ jemaat.kode_pos|default:'-' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Tanggal Bergabung</th>
+                        <td>{{ jemaat.tanggal_bergabung|date:'d M Y' }}</td>
+                    </tr>
+                    <tr>
+                        <th>Status</th>
+                        <td>
+                            {% if jemaat.status == 'aktif' %}
+                                <span class="badge badge-success">Aktif</span>
+                            {% elif jemaat.status == 'nonaktif' %}
+                                <span class="badge badge-secondary">Nonaktif</span>
+                            {% elif jemaat.status == 'meninggal' %}
+                                <span class="badge badge-dark">Meninggal</span>
+                            {% elif jemaat.status == 'pindah' %}
+                                <span class="badge badge-info">Pindah</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        {% if jemaat.catatan %}
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <h5>Catatan</h5>
+                <p>{{ jemaat.catatan }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="row mt-3">
+            <div class="col-md-12">
+                <small class="text-muted">
+                    Dibuat: {{ jemaat.created_at|date:'d M Y H:i' }} | 
+                    Diperbarui: {{ jemaat.updated_at|date:'d M Y H:i' }}
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

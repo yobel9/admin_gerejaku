@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if action == 'edit' %}Edit Pengumuman Gereja{% else %}Tambah Pengumuman Gereja{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'pengumuman_gereja_list' %}">Pengumuman Gereja</a></li>
+<li class="breadcrumb-item active">{% if action == 'edit' %}Edit{% else %}Tambah{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">{% if action == 'edit' %}Edit Pengumuman Gereja{% else %}Tambah Pengumuman Gereja{% endif %}</h3>
+    </div>
+    
+    <form method="POST">
+        {% csrf_token %}
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="judul">Judul Pengumuman <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="judul" name="judul" value="{{ pengumuman.judul|default:'' }}" required>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tanggal_mulai">Tanggal Mulai <span class="text-danger">*</span></label>
+                        <input type="datetime-local" class="form-control" id="tanggal_mulai" name="tanggal_mulai" value="{{ pengumuman.tanggal_mulai|default:''|date:'Y-m-d\\TH:i' }}" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tanggal_selesai">Tanggal Selesai (Opsional)</label>
+                        <input type="datetime-local" class="form-control" id="tanggal_selesai" name="tanggal_selesai" value="{{ pengumuman.tanggal_selesai|default:''|date:'Y-m-d\\TH:i' }}">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="prioritas">Prioritas</label>
+                        <select class="form-control" id="prioritas" name="prioritas">
+                            <option value="tinggi" {% if pengumuman.prioritas == 'tinggi' %}selected{% endif %}>Tinggi</option>
+                            <option value="normal" {% if pengumuman.prioritas == 'normal' %}selected{% endif %}>Normal</option>
+                            <option value="rendah" {% if pengumuman.prioritas == 'rendah' %}selected{% endif %}>Rendah</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="status">Status</label>
+                        <select class="form-control" id="status" name="status">
+                            <option value="draft" {% if pengumuman.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="published" {% if pengumuman.status == 'published' %}selected{% endif %}>Dipublish</option>
+                            <option value="archived" {% if pengumuman.status == 'archived' %}selected{% endif %}>Diarsipkan</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="form-group">
+                        <label for="deskripsi">Deskripsi</label>
+                        <textarea class="form-control" id="deskripsi" name="deskripsi" rows="6" required>{{ pengumuman.deskripsi|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Simpan
+            </button>
+            <a href="{% url 'pengumuman_gereja_list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Kembali
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

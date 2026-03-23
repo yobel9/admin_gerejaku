@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detail Pengumuman Gereja{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'pengumuman_gereja_list' %}">Pengumuman Gereja</a></li>
+<li class="breadcrumb-item active">Detail</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">{{ pengumuman.judul }}</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Tanggal Mulai</th>
+                                <td>: {{ pengumuman.tanggal_mulai|date:"d F Y H:i" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Tanggal Selesai</th>
+                                <td>: {{ pengumuman.tanggal_selesai|date:"d F Y H:i"|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Prioritas</th>
+                                <td>: 
+                                    {% if pengumuman.prioritas == 'tinggi' %}
+                                    <span class="badge badge-danger">Tinggi</span>
+                                    {% elif pengumuman.prioritas == 'normal' %}
+                                    <span class="badge badge-primary">Normal</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">Rendah</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Status</th>
+                                <td>: 
+                                    {% if pengumuman.status == 'draft' %}
+                                    <span class="badge badge-warning">Draft</span>
+                                    {% elif pengumuman.status == 'published' %}
+                                    <span class="badge badge-success">Dipublish</span>
+                                    {% else %}
+                                    <span class="badge badge-secondary">Diarsipkan</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-12">
+                        <h5>Deskripsi</h5>
+                        <div class="border p-3 bg-light">
+                            {{ pengumuman.deskripsi|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'pengumuman_gereja_edit' pengumuman.pk %}" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'pengumuman_gereja_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

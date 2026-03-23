@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Pengumuman{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Pengumuman</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Data Pengumuman</h3>
+    <div class="card-tools">
+      <a href="{% url 'pengumuman_create' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Tambah Pengumuman
+      </a>
+      <a href="{% url 'export_pengumuman_excel' %}" class="btn btn-success btn-sm">
+        <i class="fas fa-file-export"></i> Export Excel
+      </a>
+      <a href="{% url 'export_pengumuman_pdf' %}" class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf"></i> PDF
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <form method="GET" class="form-inline mb-3">
+      <div class="form-group mr-2">
+        <select name="jenis" class="form-control">
+          <option value="">-- Semua Jenis --</option>
+          <option value="jadwal_ibadah" {% if jenis == "'jadwal_ibadah'" %}selected{% endif %}>Jadwal Ibadah</option>
+          <option value="event" {% if jenis == "'event'" %}selected{% endif %}>Event</option>
+          <option value="pengumuman_gereja" {% if jenis == "'pengumuman_gereja'" %}selected{% endif %}>Pengumuman Gereja</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'pengumuman_list' %}" class="btn btn-default ml-2">Reset</a>
+    </form>
+    
+    <table class="table table-bordered table-striped datatable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Judul</th>
+          <th>Jenis</th>
+          <th>Tanggal Mulai</th>
+          <th>Lokasi</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in page_obj %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ p.judul }}</td>
+          <td>{{ p.get_jenis_display }}</td>
+          <td>{{ p.tanggal_mulai|date:"d M Y H:i" }}</td>
+          <td>{{ p.lokasi|default:'-' }}</td>
+          <td>
+            {% if p.status == 'published' %}
+              <span class="badge badge-success">Published</span>
+            {% else %}
+              <span class="badge badge-secondary">{{ p.get_status_display }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'pengumuman_edit' p.pk %}" class="btn btn-sm btn-warning">
+              <i class="fas fa-edit"></i>
+            </a>
+            <form action="{% url 'pengumuman_delete' p.pk %}" method="POST" class="d-inline" onsubmit="return confirm('Hapus?');">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

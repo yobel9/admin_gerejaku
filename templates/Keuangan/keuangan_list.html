@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Laporan Keuangan{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item active">Keuangan</li>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h3 class="card-title">Laporan Keuangan</h3>
+    <div class="card-tools">
+      <a href="{% url 'keuangan_create' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Tambah
+      </a>
+      <a href="{% url 'export_keuangan_excel' %}?jenis={{ jenis }}&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}" class="btn btn-success btn-sm">
+        <i class="fas fa-file-export"></i> Excel
+      </a>
+      <a href="{% url 'export_keuangan_pdf' %}?jenis={{ jenis }}&tanggal_awal={{ tanggal_awal }}&tanggal_akhir={{ tanggal_akhir }}" class="btn btn-danger btn-sm">
+        <i class="fas fa-file-pdf"></i> PDF
+      </a>
+    </div>
+  </div>
+  
+  <div class="card-body">
+    <!-- Summary Cards -->
+    <div class="row mb-3">
+      <div class="col-md-4">
+        <div class="card bg-success text-white">
+          <div class="card-body">
+            <h5>Pemasukan</h5>
+            <h3>Rp {{ total_pemasukan|floatformat:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card bg-danger text-white">
+          <div class="card-body">
+            <h5>Pengeluaran</h5>
+            <h3>Rp {{ total_pengeluaran|floatformat:0 }}</h3>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card bg-info text-white">
+          <div class="card-body">
+            <h5>Saldo</h5>
+            <h3>Rp {{ saldo|floatformat:0 }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <form method="GET" class="form-inline mb-3">
+      <div class="form-group mr-2">
+        <select name="jenis" class="form-control">
+          <option value="">-- Semua Jenis --</option>
+          <option value="pemasukan" {% if jenis == 'pemasukan' %}selected{% endif %}>Pemasukan</option>
+          <option value="pengeluaran" {% if jenis == 'pengeluaran' %}selected{% endif %}>Pengeluaran</option>
+        </select>
+      </div>
+      <div class="form-group mr-2">
+        <input type="date" name="tanggal_awal" class="form-control" value="{{ tanggal_awal|default:'' }}">
+      </div>
+      <div class="form-group mr-2">
+        <input type="date" name="tanggal_akhir" class="form-control" value="{{ tanggal_akhir|default:'' }}">
+      </div>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="{% url 'keuangan_list' %}" class="btn btn-secondary ml-2">Reset</a>
+    </form>
+    
+    <table class="table table-bordered table-striped datatable">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Kode</th>
+          <th>Tanggal</th>
+          <th>Jenis</th>
+          <th>Nama/Pihak</th>
+          <th>Kategori</th>
+          <th>Metode</th>
+          <th>Jumlah</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for k in page_obj %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ k.kode_transaksi }}</td>
+          <td>{{ k.tanggal|date:"d M Y" }}</td>
+          <td>
+            {% if k.jenis == 'pemasukan' %}
+              <span class="badge badge-success">Pemasukan</span>
+            {% else %}
+              <span class="badge badge-danger">Pengeluaran</span>
+            {% endif %}
+          </td>
+          <td>{{ k.nama_pihak|default:'-' }}</td>
+          <td>{{ k.get_kategori_display|default:'-' }}</td>
+          <td>{{ k.get_metode_pembayaran_display|default:'-' }}</td>
+          <td>Rp {{ k.jumlah|floatformat:0 }}</td>
+          <td>
+            <a href="{% url 'keuangan_detail' k.pk %}" class="btn btn-sm btn-info"><i class="fas fa-eye"></i></a>
+            <a href="{% url 'keuangan_edit' k.pk %}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+            <button type="button" class="btn btn-sm btn-danger" onclick="confirmDelete('{% url 'keuangan_delete' k.pk %}', 'Transaksi {{ k.kode_transaksi }} akan dihapus!')"><i class="fas fa-trash"></i></button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

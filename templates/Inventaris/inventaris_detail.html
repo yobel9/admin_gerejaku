@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block page_title %}Detail Inventaris{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'inventaris_list' %}">Inventaris</a></li>
+<li class="breadcrumb-item active">Detail</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Foto Barang</h3>
+            </div>
+            <div class="card-body">
+                {% if inventaris.foto %}
+                <img src="{{ inventaris.foto.url }}" alt="{{ inventaris.nama_barang }}" class="img-fluid rounded" style="width: 100%;">
+                {% else %}
+                <div class="text-center text-muted">
+                    <i class="fas fa-image fa-5x mb-3"></i>
+                    <p>Tidak ada foto</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-8">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">{{ inventaris.nama_barang }}</h3>
+                <div class="card-tools">
+                    <a href="{% url 'inventaris_edit' inventaris.pk %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="confirmDelete('{% url 'inventaris_delete' inventaris.pk %}', 'Inventaris {{ inventaris.nama_barang }} akan dihapus!')">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <th width="30%">Nama Barang</th>
+                        <td>{{ inventaris.nama_barang }}</td>
+                    </tr>
+                    <tr>
+                        <th>Kategori</th>
+                        <td>
+                            {% if inventaris.kategori %}
+                            <span class="badge bg-primary">{{ inventaris.kategori.nama }}</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Jumlah</th>
+                        <td>{{ inventaris.jumlah }} {{ inventaris.satuan }}</td>
+                    </tr>
+                    <tr>
+                        <th>Kondisi</th>
+                        <td>
+                            {% if inventaris.kondisi == 'baik' %}
+                            <span class="badge bg-success">Baik</span>
+                            {% elif inventaris.kondisi == 'rusak_ringan' %}
+                            <span class="badge bg-warning">Rusak Ringan</span>
+                            {% else %}
+                            <span class="badge bg-danger">Rusak</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Tanggal Perolehan</th>
+                        <td>
+                            {% if inventaris.tanggal_perolehan %}
+                            {{ inventaris.tanggal_perolehan|date:"d/m/Y" }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Nilai</th>
+                        <td>Rp {{ inventaris.nilai|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th>Catatan</th>
+                        <td>
+                            {% if inventaris.catatan %}
+                            {{ inventaris.catatan }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>Tanggal Dibuat</th>
+                        <td>{{ inventaris.created_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Terakhir Diupdate</th>
+                        <td>{{ inventaris.updated_at|date:"d/m/Y H:i" }}</td>
+                    </tr>
+                </table>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'inventaris_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Kembali ke List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

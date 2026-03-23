@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            padding: 20px;
+        }
+        .no-print {
+            margin-bottom: 20px;
+        }
+        .no-print button {
+            padding: 8px 16px;
+            background-color: #366092;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-right: 10px;
+        }
+        .no-print button:hover {
+            background-color: #2a4a70;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #366092;
+            padding-bottom: 10px;
+        }
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .header-table td {
+            vertical-align: middle;
+        }
+        .logo-cell {
+            width: 80px;
+            text-align: center;
+        }
+        .logo {
+            width: 70px;
+            height: 70px;
+        }
+        .church-info {
+            text-align: left;
+            padding-left: 15px;
+        }
+        .church-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #366092;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 14px;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            color: #333;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #000;
+            padding: 5px;
+            text-align: left;
+        }
+        th {
+            background-color: #366092;
+            color: white;
+            font-size: 9px;
+        }
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .footer {
+            margin-top: 20px;
+            text-align: right;
+            font-size: 10px;
+            color: #666;
+        }
+        
+        @media print {
+            .no-print {
+                display: none;
+            }
+            body {
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <a id="backLink" href="#" style="text-decoration: none;">
+            <button>← Kembali</button>
+        </a>
+        <button onclick="window.print()">🖨️ Print / Save as PDF</button>
+    </div>
+    
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        let backUrl = '/jadwal-ibadah/';
+        if (params.toString()) {
+            backUrl += '?' + params.toString();
+        }
+        document.getElementById('backLink').href = backUrl;
+    </script>
+    
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">
+                    {% if pengaturan and pengaturan.logo %}
+                    <img src="{{ pengaturan.logo.url }}" alt="Logo" class="logo">
+                    {% else %}
+                    <img src="/media/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+                    {% endif %}
+                </td>
+                <td class="church-info">
+                    <div class="church-name">{{ church_name }}</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    
+    <h1>{{ title }}</h1>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>No</th>
+                <th>Nama Ibadah</th>
+                <th>Jenis</th>
+                <th>Hari/Tanggal</th>
+                <th>Jam</th>
+                <th>Lokasi</th>
+                <th>Pemimpin</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for j in jadwal_list %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ j.nama_ibadah }}</td>
+                <td>{{ j.get_jenis_ibadah_display }}</td>
+                <td>{% if j.jenis_ibadah == 'rutin' %}{{ j.get_hari_display }}{% else %}{{ j.tanggal|date:'d M Y' }}{% endif %}</td>
+                <td>{% if j.jam_mulai %}{{ j.jam_mulai|date:'H:i' }} - {{ j.jam_selesai|date:'H:i' }}{% else %}{{ j.tanggal_jam|date:'H:i' }}{% endif %}</td>
+                <td>{{ j.lokasi|default:"-" }}</td>
+                <td>{{ j.pemimpin|default:"-" }}</td>
+                <td>{% if j.is_active %}Aktif{% else %}Nonaktif{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="footer">
+        Dicetak pada: {% now "d F Y H:i" %}
+    </div>
+</body>
+</html>

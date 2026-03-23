@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Detail Jadwal Ibadah - GerejaKu{% endblock %}
+
+{% block content %}
+<div class="content-wrapper">
+    <section class="content-header">
+        <div class="container-fluid">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Detail Jadwal Ibadah</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'jadwal_ibadah_list' %}">Jadwal Ibadah</a></li>
+                        <li class="breadcrumb-item active">Detail</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card card-primary card-outline">
+                        <div class="card-header">
+                            <h3 class="card-title">
+                                <i class="fas fa-calendar-alt mr-1"></i>
+                                {% if jadwal.jenis_ibadah == 'rutin' %}
+                                    {{ jadwal.nama_ibadah|default:"Ibadah Rutin" }}
+                                {% else %}
+                                    {{ jadwal.get_jenis_khusus_display }}
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="35%">Jenis Ibadah</th>
+                                    <td>
+                                        {% if jadwal.jenis_ibadah == 'rutin' %}
+                                            <span class="badge badge-primary">Ibadah Rutin</span>
+                                        {% else %}
+                                            <span class="badge badge-info">Ibadah Khusus</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                
+                                {% if jadwal.jenis_ibadah == 'rutin' %}
+                                <tr>
+                                    <th>Nama Ibadah</th>
+                                    <td><strong>{{ jadwal.nama_ibadah|default:"-" }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Hari</th>
+                                    <td>{{ jadwal.get_hari_display|default:"-" }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <th>Nama Ibadah</th>
+                                    <td><strong>{{ jadwal.nama_ibadah|default:"-" }}</strong></td>
+                                </tr>
+                                <tr>
+                                    <th>Tanggal</th>
+                                    <td>{{ jadwal.tanggal|date:"d M Y"|default:"-" }}</td>
+                                </tr>
+                                {% endif %}
+                                
+                                <tr>
+                                    <th>Jam Mulai</th>
+                                    <td>{% if jadwal.jam_mulai %}{{ jadwal.jam_mulai|date:"H:i" }} WITA{% else %}-{% endif %}</td>
+                                </tr>
+                                <tr>
+                                    <th>Jam Selesai</th>
+                                    <td>{% if jadwal.jam_selesai %}{{ jadwal.jam_selesai|date:"H:i" }} WITA{% else %}-{% endif %}</td>
+                                </tr>
+                                {% if jadwal.pemimpin %}
+                                <tr>
+                                    <th>Pemimpin Ibadah</th>
+                                    <td>{{ jadwal.pemimpin }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if jadwal.lokasi %}
+                                <tr>
+                                    <th>Lokasi</th>
+                                    <td>{{ jadwal.lokasi }}</td>
+                                </tr>
+                                {% endif %}
+                                {% if jadwal.undang_oleh %}
+                                <tr>
+                                    <th>Undangan Oleh</th>
+                                    <td>{{ jadwal.undang_oleh }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <th>Status</th>
+                                    <td>
+                                        {% if jadwal.is_active %}
+                                            <span class="badge badge-success">Aktif</span>
+                                        {% else %}
+                                            <span class="badge badge-secondary">Nonaktif</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                            
+                            {% if jadwal.deskripsi %}
+                            <hr>
+                            <h5>Deskripsi</h5>
+                            <div>{{ jadwal.deskripsi|safe|linebreaks }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'jadwal_ibadah_edit' jadwal.pk %}" class="btn btn-warning">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <button type="button" class="btn btn-success" onclick="shareWhatsApp()">
+                                <i class="fab fa-whatsapp"></i> Share WhatsApp
+                            </button>
+                            <a href="{% url 'jadwal_ibadah_list' %}" class="btn btn-default float-right">
+                                <i class="fas fa-arrow-left"></i> Kembali
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script>
+function shareWhatsApp() {
+    let message = "";
+    
+    {% if jadwal.jenis_ibadah == 'rutin' %}
+    message += "*";
+    {% if jadwal.nama_ibadah %}
+    message += "{{ jadwal.nama_ibadah|escapejs }}";
+    {% else %}
+    message += "IBADAH RAYA";
+    {% endif %}
+    {% if jadwal.get_hari_display %}
+    message += ", {{ jadwal.get_hari_display|escapejs }}";
+    {% endif %}
+    {% if jadwal.tanggal %}
+    message += ", {{ jadwal.tanggal|date:'d M Y'|escapejs }}";
+    {% endif %}
+    message += "*";
+    message += "\n";
+    {% else %}
+    message += "*";
+    {% if jadwal.nama_ibadah %}
+    message += "{{ jadwal.nama_ibadah|escapejs }}";
+    {% elif jadwal.get_jenis_khusus_display %}
+    message += "IBADAH {{ jadwal.get_jenis_khusus_display|upper|escapejs }}";
+    {% else %}
+    message += "IBADAH KHUSUS";
+    {% endif %}
+    {% if jadwal.tanggal %}
+    message += ", {{ jadwal.tanggal|date:'d M Y'|escapejs }}";
+    {% endif %}
+    message += "*";
+    message += "\n";
+    {% endif %}
+    
+    {% if jadwal.deskripsi %}
+    message += "{{ jadwal.deskripsi|striptags|escapejs|linebreaksbr }}";
+    message += "\n\n";
+    {% endif %}
+    
+    message += "_Mazmur 100:1-2_\n";
+    message += "_Di share dari WebGerejaKu_";
+    
+    window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank');
+}
+</script>
+{% endblock %}

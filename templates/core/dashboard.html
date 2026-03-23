@@ -1,0 +1,438 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bg-pink {
+  background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);
+}
+.badge-pink {
+  background-color: #ff9a9e;
+  color: white;
+}
+.birthday-item {
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.birthday-item:hover {
+  transform: translateX(5px);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+.countdown-wrapper {
+  padding: 20px 0;
+}
+.countdown-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.countdown-box {
+  background: linear-gradient(145deg, #0d0d0d 0%, #1a1a2e 100%);
+  border-radius: 15px;
+  padding: 20px 15px;
+  min-width: 90px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+.countdown-number {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #00ff88;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(0,255,136,0.8), 0 0 40px rgba(0,255,136,0.4);
+  font-family: 'Orbitron', monospace;
+  letter-spacing: 2px;
+}
+.countdown-label {
+  display: block;
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.7);
+  text-transform: uppercase;
+  margin-top: 5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+.countdown-separator {
+  font-size: 2rem;
+  color: #00ff88;
+  font-weight: bold;
+  text-shadow: 0 0 10px rgba(0,255,136,0.8);
+  margin-top: -15px;
+  font-family: 'Orbitron', monospace;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateCountdowns() {
+  try {
+    const now = new Date();
+    
+    const countdownDays = document.getElementById('countdown-days');
+    const countdownHours = document.getElementById('countdown-hours');
+    const countdownMinutes = document.getElementById('countdown-minutes');
+    const countdownSeconds = document.getElementById('countdown-seconds');
+    const mainCountdown = document.getElementById('main-countdown');
+    
+    if (!mainCountdown || !countdownDays || !countdownHours || !countdownMinutes || !countdownSeconds) {
+      return;
+    }
+    
+    const dateStr = mainCountdown.dataset.date;
+    const timeStr = mainCountdown.dataset.time || '00:00:00';
+    
+    if (!dateStr) {
+      return;
+    }
+    
+    const dateParts = dateStr.split('-');
+    const timeParts = timeStr.split(':');
+    
+    const eventDate = new Date(
+      parseInt(dateParts[0]),
+      parseInt(dateParts[1]) - 1,
+      parseInt(dateParts[2]),
+      parseInt(timeParts[0]),
+      parseInt(timeParts[1]),
+      parseInt(timeParts[2]) || 0
+    );
+    
+    const diff = eventDate - now;
+    
+    if (diff > 0) {
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      
+      countdownDays.textContent = days.toString().padStart(2, '0');
+      countdownHours.textContent = hours.toString().padStart(2, '0');
+      countdownMinutes.textContent = minutes.toString().padStart(2, '0');
+      countdownSeconds.textContent = seconds.toString().padStart(2, '0');
+    } else {
+      mainCountdown.innerHTML = '<div class="text-white"><i class="fas fa-check-circle fa-3x"></i><h4>Event Sedang Berlangsung!</h4></div>';
+    }
+  } catch (e) {
+    // Silent fail
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  updateCountdowns();
+  setInterval(updateCountdowns, 1000); // Update every second
+});
+</script>
+{% endblock %}
+
+{% block content %}
+<!-- Small boxes (Stat box) -->
+<div class="row">
+  <div class="col-lg-3 col-6">
+    <!-- small box -->
+    <div class="small-box bg-info">
+      <div class="inner">
+        <h3>{{ total_jemaat }}</h3>
+        <p>Total Jemaat Aktif</p>
+      </div>
+      <div class="icon">
+        <i class="fas fa-users"></i>
+      </div>
+      <a href="{% url 'jemaat_list' %}" class="small-box-footer">Lihat Data <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <!-- ./col -->
+  <div class="col-lg-3 col-6">
+    <!-- small box -->
+    <div class="small-box bg-success">
+      <div class="inner">
+        <h3>{{ total_pengumuman }}</h3>
+        <p>Pengumuman Aktif</p>
+      </div>
+      <div class="icon">
+        <i class="fas fa-bullhorn"></i>
+      </div>
+      <a href="{% url 'pengumuman_gereja_list' %}" class="small-box-footer">Lihat Data <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <!-- ./col -->
+  <div class="col-lg-3 col-6">
+    <!-- small box -->
+    <div class="small-box bg-warning">
+      <div class="inner">
+        <h3>{{ total_inventaris }}</h3>
+        <p>Inventaris</p>
+      </div>
+      <div class="icon">
+        <i class="fas fa-boxes"></i>
+      </div>
+      <a href="{% url 'inventaris_list' %}" class="small-box-footer">Lihat Data <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <!-- ./col -->
+  <div class="col-lg-3 col-6">
+    <!-- small box -->
+    <div class="small-box bg-danger">
+      <div class="inner">
+        <h3>Rp {{ saldo_bulan_ini|floatformat:0 }}</h3>
+        <p>Saldo Bulan Ini</p>
+      </div>
+      <div class="icon">
+        <i class="fas fa-money-check-alt"></i>
+      </div>
+      <a href="{% url 'keuangan_list' %}" class="small-box-footer">Lihat Data <i class="fas fa-arrow-circle-right"></i></a>
+    </div>
+  </div>
+  <!-- ./col -->
+</div>
+<!-- /.row -->
+
+{% if high_priority_event %}
+<div class="row">
+  <div class="col-12">
+    <div class="card bg-gradient-dark">
+      <div class="card-header border-0 ui-sortable-handle" style="background: linear-gradient(90deg, #11998e, #38ef7d);">
+        <h3 class="card-title">
+          <i class="fas fa-star mr-1"></i>
+          Event Prioritas Tinggi: {{ high_priority_event.nama_acara }}
+        </h3>
+      </div>
+      <div class="card-body text-center">
+        <div id="main-countdown" data-date="{{ high_priority_event.tanggal_acara|date:'Y-m-d' }}" data-time="{{ high_priority_event.waktu_mulai|date:'H:i:s' }}">
+          <div class="countdown-container">
+            <div class="countdown-box">
+              <span class="countdown-number" id="countdown-days">00</span>
+              <span class="countdown-label">Hari</span>
+            </div>
+            <span class="countdown-separator">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number" id="countdown-hours">00</span>
+              <span class="countdown-label">Jam</span>
+            </div>
+            <span class="countdown-separator">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number" id="countdown-minutes">00</span>
+              <span class="countdown-label">Menit</span>
+            </div>
+            <span class="countdown-separator">:</span>
+            <div class="countdown-box">
+              <span class="countdown-number" id="countdown-seconds">00</span>
+              <span class="countdown-label">Detik</span>
+            </div>
+          </div>
+          <div class="mt-3">
+            <p class="mb-0" style="color: rgba(255,255,255,0.9);">
+              <i class="fas fa-calendar-alt"></i> {{ high_priority_event.tanggal_acara|date:'d M Y' }} 
+              <i class="fas fa-clock ml-2"></i> {{ high_priority_event.waktu_mulai|time:'H:i' }} WIB
+              <i class="fas fa-map-marker-alt ml-2"></i> {{ high_priority_event.lokasi }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row">
+  <!-- Left col -->
+  <section class="col-lg-6 connectedSortable">
+    <!-- Pengumuman Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-bullhorn mr-1"></i>
+          Pengumuman Terbaru
+        </h3>
+      </div>
+      <div class="card-body">
+        {% if pengumumans %}
+          <ul class="list-group list-group-flush">
+            {% for pengumuman in pengumumans %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ pengumuman.judul }}</strong>
+                    <br>
+                    <small class="text-muted">{{ pengumuman.tanggal_mulai|date:"d M Y" }}</small>
+                  </div>
+                  <span class="badge badge-warning">Pengumuman</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">Tidak ada pengumuman aktif</p>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Event Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-calendar-check mr-1"></i>
+          Event Akan Datang
+        </h3>
+      </div>
+      <div class="card-body">
+        {% if events %}
+          <ul class="list-group list-group-flush">
+            {% for event in events %}
+              <li class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ event.nama_acara }}</strong>
+                    <br>
+                    <small class="text-muted">{{ event.tanggal_acara|date:"d M Y" }} - {{ event.lokasi }}</small>
+                    <div class="event-countdown" data-date="{{ event.tanggal_acara|date:'Y-m-d' }}" data-time="{{ event.waktu_mulai|time:'H:i:s' }}"></div>
+                  </div>
+                  <span class="badge badge-info">Event</span>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">Tidak ada event mendatang</p>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Ultah Card -->
+    <div class="card">
+      <div class="card-header" style="background: linear-gradient(90deg, #ff9a9e, #fad0c4);">
+        <h3 class="card-title">
+          <i class="fas fa-birthday-cake mr-1"></i>
+          Ultah Bulan Ini
+        </h3>
+      </div>
+      <div class="card-body">
+        {% if birthday_jemaat %}
+          <div class="row">
+            {% for jemaat in birthday_jemaat %}
+              <div class="col-12 mb-3">
+                <div class="birthday-item d-flex align-items-center justify-content-between p-2 rounded" style="background: #fff5f5;">
+                  <div class="d-flex align-items-center">
+                    <div class="avatar-circle bg-pink mr-3">
+                      <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                      <strong>{{ jemaat.nama_lengkap }}</strong>
+                      <br>
+                      <small class="text-muted">
+                        <i class="fas fa-calendar"></i> {{ jemaat.tanggal_lahir|date:"d M" }}
+                        {% if jemaat.age %}
+                          <span class="badge badge-warning ml-1">{{ jemaat.age }} tahun</span>
+                        {% endif %}
+                        {% if jemaat.jenis_kelamin == 'L' %}
+                          <span class="badge badge-info ml-1">Laki-laki</span>
+                        {% else %}
+                          <span class="badge badge-pink ml-1">Perempuan</span>
+                        {% endif %}
+                      </small>
+                    </div>
+                  </div>
+                  {% if jemaat.telepon %}
+                    <a href="https://wa.me/{{ jemaat.telepon }}?text=Selamat%20ulang%20tahun%20{{ jemaat.nama_lengkap }}!%20Semoga%20 Tuhan%20memberkati%20hari%20ini%20dan%20selalu." 
+                       target="_blank" 
+                       class="btn btn-success btn-sm rounded-circle"
+                       title="Kirim Ucapan via WhatsApp">
+                      <i class="fab fa-whatsapp"></i>
+                    </a>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">Tidak ada ultah bulan ini</p>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+  
+  <!-- Right col -->
+  <section class="col-lg-6 connectedSortable">
+    <!-- Jadwal Ibadah Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-calendar-alt mr-1"></i>
+          Jadwal Ibadah
+        </h3>
+      </div>
+      <div class="card-body">
+        {% if jadwal_ibadah %}
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Hari</th>
+                <th>Ibadah</th>
+                <th>Jam</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for jadwal in jadwal_ibadah %}
+                <tr>
+                  <td>{{ jadwal.get_hari_display }}</td>
+                  <td>{{ jadwal.nama_ibadah }}</td>
+                  <td>{{ jadwal.jam_mulai|date:"H:i" }} - {{ jadwal.jam_selesai|date:"H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="text-muted">Belum ada jadwal ibadah</p>
+        {% endif %}
+      </div>
+    </div>
+    
+    <!-- Quick Actions Card -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">
+          <i class="fas fa-bolt mr-1"></i>
+          Aksi Cepat
+        </h3>
+      </div>
+      <div class="card-body">
+        <div class="row">
+          <div class="col-6">
+            <a href="{% url 'jemaat_create' %}" class="btn btn-primary btn-block">
+              <i class="fas fa-user-plus"></i> Tambah Jemaat
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{% url 'pengumuman_create' %}" class="btn btn-success btn-block">
+              <i class="fas fa-plus"></i> Tambah Pengumuman
+            </a>
+          </div>
+        </div>
+        <div class="row mt-2">
+          <div class="col-6">
+            <a href="{% url 'inventaris_create' %}" class="btn btn-warning btn-block">
+              <i class="fas fa-box"></i> Tambah Inventaris
+            </a>
+          </div>
+          <div class="col-6">
+            <a href="{% url 'keuangan_create' %}" class="btn btn-info btn-block">
+              <i class="fas fa-money-bill"></i> Tambah Transaksi
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
