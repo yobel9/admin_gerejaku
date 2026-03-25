@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Desktop App Launcher untuk GerejaKu Admin
-Aplikasi ini akan membuka browser secara otomatis
+GerejaKu Admin - Auto Start Script
+This script starts the Django server automatically on system boot.
+Platform: Cross-platform (macOS, Windows, Linux)
 """
 import os
 import sys
@@ -11,7 +12,7 @@ import threading
 from urllib.request import urlopen
 from urllib.error import URLError
 
-# Change to the directory where the exe is located
+# Change to the directory where the script is located
 if getattr(sys, 'frozen', False):
     # Running as compiled exe
     application_path = os.path.dirname(sys.executable)
@@ -26,7 +27,7 @@ os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'gerejaku.settings')
 sys.path.insert(0, application_path)
 
 def check_server():
-    """Cek apakah server sudah ready"""
+    """Check if server is ready"""
     for _ in range(30):  # Try for 30 seconds
         try:
             urlopen('http://127.0.0.1:8000/', timeout=1)
@@ -36,7 +37,7 @@ def check_server():
     return False
 
 def open_browser():
-    """Buka browser setelah server ready"""
+    """Open browser after server is ready"""
     time.sleep(3)  # Wait a bit for server to start
     webbrowser.open('http://127.0.0.1:8000/')
 
@@ -45,8 +46,11 @@ def main():
     print("GerejaKu Admin - Aplikasi Desktop")
     print("=" * 50)
     print("\nMemulai server...")
+    print("Buka browser: http://127.0.0.1:8000/")
+    print("\nTekan Ctrl+C untuk menghentikan server")
+    print("=" * 50)
     
-    # Start browser in separate thread
+    # Start browser in separate thread (optional - comment out if not needed)
     browser_thread = threading.Thread(target=open_browser)
     browser_thread.daemon = True
     browser_thread.start()

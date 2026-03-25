@@ -18,6 +18,47 @@ var/
 wheels/
 *.egg-info/
 .installed.cfg
+
+# Virtual Environment
+venv/
+ENV/
+env/
+.venv
+
+# Django
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+/media/uploads/
+/media/photos/
+staticfiles/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node modules (if any)
+node_modules/
+
+# Media files (optional - depends on project)
+media/
+!media/.gitkeep
+
+# Static files (optional)
+static/admin-lte/
+static/plugins/
+
+# Build outputs
+dist_package/
+start_gerejaku.command
 *.egg
 MANIFEST
 

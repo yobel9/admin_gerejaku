@@ -1,11 +1,15 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
 import sys
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 block_cipher = None
 
 # Get current directory
 current_dir = os.getcwd()
+
+# Collect all data from adminlte3
+adminlte3_data = collect_data_files('adminlte3')
 
 a = Analysis(
     ['run_app.py'],
@@ -20,7 +24,12 @@ a = Analysis(
         ('Keuangan', 'Keuangan'),
         ('Pengumuman', 'Pengumuman'),
         ('templates', 'templates'),
-    ],
+        ('db.sqlite3', '.'),
+        ('media', 'media'),
+        ('run_app.py', '.'),
+        ('manage.py', '.'),
+        ('staticfiles', 'staticfiles'),
+    ] + adminlte3_data,
     hiddenimports=[
         'django',
         'django.contrib.auth',
@@ -35,8 +44,42 @@ a = Analysis(
         'django.db',
         'PIL',
         'reportlab',
+        'reportlab.lib',
+        'reportlab.lib.pagesizes',
+        'reportlab.lib.styles',
+        'reportlab.lib.units',
+        'reportlab.lib.colors',
+        'reportlab.platypus',
+        'reportlab.graphics',
+        'reportlab.graphics.barcode',
+        'reportlab.graphics.barcode.code128',
+        'reportlab.graphics.barcode.code39',
+        'reportlab.graphics.barcode.code93',
+        'reportlab.graphics.barcode.qr',
+        'reportlab.graphics.barcode.eanbc',
+        'reportlab.graphics.barcode.ecc200',
+        'reportlab.graphics.barcode.usps',
+        'reportlab.graphics.barcode.rm4scc',
+        'reportlab.graphics.barcode.i2of5',
+        'reportlab.graphics.barcode.fourstate',
+        'reportlab.graphics.barcode.usps4s',
+        'reportlab.graphics.barcode.qrencoder',
+        'reportlab.graphics.barcode.ecc200datamatrix',
+        'reportlab.graphics.barcode.lto',
+        'reportlab.graphics.barcode.dmtx',
+        'reportlab.graphics.barcode.common',
+        'reportlab.pdfbase',
+        'reportlab.pdfbase.ttfonts',
+        'reportlab.pdfgen',
         'xlsxwriter',
         'openpyxl',
+        'xhtml2pdf',
+        'xhtml2pdf.pisa',
+        'xhtml2pdf.document',
+        'xhtml2pdf.context',
+        'xhtml2pdf.parser',
+        'xhtml2pdf.tables',
+        'xhtml2pdf.tags',
     ],
     hookspath=[],
     hooksconfig={},

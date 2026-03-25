@@ -77,4 +77,32 @@ if __name__ == '__main__':
 4. Untuk menghentikan: tekan Ctrl+C di terminal
 
 ---
+
+## Cara Auto Start (Otomatis saat Komputer Nyala)
+
+### macOS
+1. Buka **System Settings** → **General** → **Login Items**
+2. Klik **+** dan pilih `run_app.py`
+3. Aktifkan "Open at Login"
+
+### Windows
+1. Tekan `Win + R`, ketik `shell:startup`
+2. Buat shortcut ke `run_app.py`
+3. Letakkan di folder startup
+
+Atau gunakan **Task Scheduler**:
+1. Buka Task Scheduler
+2. Create Basic Task → Nama: GerejaKu
+3. Trigger: When computer starts
+4. Program: python.exe, Arguments: run_app.py
+
+### Linux
+Buat systemd service atau tambahkan ke rc.local:
+```bash
+cd /path/to/gerejaku
+python3 run_app.py &
+```
+
+---
 Dibuat: 23 Maret 2026
+Diperbarui: 25 Maret 2026
