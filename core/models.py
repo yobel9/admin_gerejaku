@@ -11,7 +11,8 @@ class Pengaturan(models.Model):
     email = models.EmailField(blank=True)
     website = models.URLField(blank=True)
     logo = models.ImageField(upload_to='pengaturan/logo/', blank=True, null=True)
-    
+    favicon = models.ImageField(upload_to='pengaturan/favicon/', blank=True, null=True)
+
     # Social Media
     facebook = models.URLField(blank=True)
     instagram = models.URLField(blank=True)

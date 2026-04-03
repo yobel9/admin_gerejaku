@@ -3,8 +3,13 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.auth import views as auth_views
+import os
 
-from core.views import dashboard, login_view, logout_view
+from core.views import dashboard, login_view, logout_view, pengaturan_gereja, backup_database, restore_database, download_backup, delete_backup, download_backup_and_refresh, backup_download_page
+from Majelis.views import (
+    struktur_list, struktur_create, struktur_edit, struktur_delete, struktur_detail,
+    anggota_create, anggota_edit, anggota_delete, anggota_nonaktif, export_jabatan_pdf
+)
 from Jemaat.views import (
     jemaat_list, jemaat_create, jemaat_edit, jemaat_delete,
     export_excel as export_jemaat_excel, export_pdf as export_jemaat_pdf,
@@ -45,7 +50,16 @@ urlpatterns = [
     
     # Dashboard
     path('', dashboard, name='dashboard'),
-    
+
+    # Pengaturan Gereja
+    path('pengaturan/', pengaturan_gereja, name='pengaturan_gereja'),
+    path('pengaturan/backup/', backup_database, name='backup_database'),
+    path('pengaturan/backup/download-page/<str:filename>/', backup_download_page, name='backup_download_page'),
+    path('pengaturan/backup/download/<str:filename>/', download_backup_and_refresh, name='download_backup_and_refresh'),
+    path('pengaturan/backup/list/<str:filename>/', download_backup, name='download_backup'),
+    path('pengaturan/backup/delete/<str:filename>/', delete_backup, name='delete_backup'),
+    path('pengaturan/restore/', restore_database, name='restore_database'),
+
     # Jemaat
     path('jemaat/', jemaat_list, name='jemaat_list'),
     path('jemaat/create/', jemaat_create, name='jemaat_create'),
@@ -124,8 +138,29 @@ urlpatterns = [
     path('user-profile/', user_profile, name='user_profile'),
     path('change-password/', change_password, name='change_password'),
     path('user-activities/', user_activities, name='user_activities'),
+
+    # Majelis / Struktur Gereja
+    path('struktur/', struktur_list, name='struktur_list'),
+    path('struktur/create/', struktur_create, name='struktur_create'),
+    path('struktur/edit/<int:pk>/', struktur_edit, name='struktur_edit'),
+    path('struktur/delete/<int:pk>/', struktur_delete, name='struktur_delete'),
+    path('struktur/detail/<int:pk>/', struktur_detail, name='struktur_detail'),
+    path('struktur/export/pdf/<int:pk>/', export_jabatan_pdf, name='export_jabatan_pdf'),
+    path('struktur/<int:jabatan_pk>/anggota/create/', anggota_create, name='anggota_create'),
+    path('anggota/edit/<int:pk>/', anggota_edit, name='anggota_edit'),
+    path('anggota/delete/<int:pk>/', anggota_delete, name='anggota_delete'),
+    path('anggota/nonaktif/<int:pk>/', anggota_nonaktif, name='anggota_nonaktif'),
 ]
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
     urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    
+    # Serve backup files
+    from django.urls import re_path
+    from django.views.static import serve
+    urlpatterns += [
+        re_path(r'^backups/(?P<path>.*)$', serve, {
+            'document_root': os.path.join(settings.BASE_DIR, 'backups'),
+        }),
+    ]

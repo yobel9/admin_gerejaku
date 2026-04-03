@@ -121,10 +121,18 @@
         <table class="header-table">
             <tr>
                 <td class="logo-cell">
-                    <img src="/media/logo.png" alt="Logo" class="logo" onerror="this.style.display='none'">
+                    {% if pengaturan and pengaturan.logo %}
+                        <img src="{{ pengaturan.logo.url }}?t={% now 'U' %}" alt="Logo" class="logo">
+                    {% elif church_name %}
+                        <div style="font-size: 40px; font-weight: bold; color: #366092;">⛪</div>
+                    {% endif %}
                 </td>
                 <td class="church-info">
                     <div class="church-name">{{ church_name }}</div>
+                    {% if pengaturan %}
+                        <div style="font-size: 10px; color: #666;">{{ pengaturan.alamat }}</div>
+                        <div style="font-size: 10px; color: #666;">Telp: {{ pengaturan.telepon|default:'-' }} | Email: {{ pengaturan.email|default:'-' }}</div>
+                    {% endif %}
                 </td>
             </tr>
         </table>

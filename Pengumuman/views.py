@@ -307,15 +307,20 @@ def export_pengumuman_excel(request):
 def export_pengumuman_pdf(request):
     """Export Pengumuman to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     queryset = Pengumuman.objects.all()
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'pengumuman_list': queryset,
         'title': 'Data Pengumuman Gereja',
         'church_name': settings.CHURCH_NAME,
+        'pengaturan': pengaturan,
     }
-    
+
     return render(request, 'Pengumuman/pengumuman_pdf.html', context)
 
 
@@ -358,15 +363,20 @@ def export_jadwal_excel(request):
 def export_jadwal_pdf(request):
     """Export Jadwal Ibadah to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     queryset = JadwalIbadah.objects.all()
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'jadwal_list': queryset,
         'title': 'Jadwal Ibadah Gereja',
         'church_name': settings.CHURCH_NAME,
+        'pengaturan': pengaturan,
     }
-    
+
     return render(request, 'Pengumuman/jadwal_ibadah_pdf.html', context)
 
 
@@ -374,33 +384,38 @@ def export_jadwal_pdf(request):
 @login_required
 def event_list(request):
     """List all Events"""
+    from core.views import update_event_status
+    
+    # Auto-update event status
+    update_event_status()
+    
     search = request.GET.get('search')
     status = request.GET.get('status')
     prioritas = request.GET.get('prioritas')
-    
+
     queryset = Event.objects.all()
-    
+
     if search:
         queryset = queryset.filter(nama_acara__icontains=search)
-    
+
     if status:
         queryset = queryset.filter(status=status)
-    
+
     if prioritas:
         queryset = queryset.filter(prioritas=prioritas)
-    
+
     # Pagination
     paginator = Paginator(queryset, 25)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
-    
+
     context = {
         'page_obj': page_obj,
         'search': search,
         'status': status,
         'prioritas': prioritas,
     }
-    
+
     return render(request, 'Event/event_list.html', context)
 
 
@@ -510,15 +525,20 @@ def export_event_excel(request):
 def export_event_pdf(request):
     """Export Event to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     queryset = Event.objects.all()
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'event_list': queryset,
         'title': 'Data Event Gereja',
         'church_name': settings.CHURCH_NAME,
+        'pengaturan': pengaturan,
     }
-    
+
     return render(request, 'Event/event_pdf.html', context)
 
 
@@ -678,15 +698,20 @@ def export_pengumuman_gereja_excel(request):
 def export_pengumuman_gereja_pdf(request):
     """Export Pengumuman Gereja to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     queryset = PengumumanGereja.objects.all()
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'pengumuman_list': queryset,
         'title': 'Pengumuman Gereja',
         'church_name': settings.CHURCH_NAME,
+        'pengaturan': pengaturan,
     }
-    
+
     return render(request, 'PengumumanGereja/pengumuman_gereja_pdf.html', context)
 
 

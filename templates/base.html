@@ -186,7 +186,15 @@
               <p>Inventaris</p>
             </a>
           </li>
-          
+
+          <!-- Struktur Majelis -->
+          <li class="nav-item">
+            <a href="{% url 'struktur_list' %}" class="nav-link {% if 'struktur' in request.resolver_match.url_name or 'anggota' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="nav-icon fas fa-sitemap"></i>
+              <p>Struktur Majelis</p>
+            </a>
+          </li>
+
           <!-- Keuangan -->
           <li class="nav-item">
             <a href="{% url 'keuangan_list' %}" class="nav-link {% if 'keuangan' in request.resolver_match.url_name %}active{% endif %}">
@@ -200,6 +208,14 @@
             <a href="{% url 'user_management' %}" class="nav-link {% if 'user' in request.resolver_match.url_name and 'management' in request.resolver_match.url_name %}active{% endif %}">
               <i class="nav-icon fas fa-user-cog"></i>
               <p>Manajemen User</p>
+            </a>
+          </li>
+
+          <!-- Pengaturan -->
+          <li class="nav-item">
+            <a href="{% url 'pengaturan_gereja' %}" class="nav-link {% if 'pengaturan' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="nav-icon fas fa-cogs"></i>
+              <p>Pengaturan</p>
             </a>
           </li>
         </ul>

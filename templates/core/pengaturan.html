@@ -6,6 +6,18 @@
 <li class="breadcrumb-item active">Pengaturan</li>
 {% endblock %}
 
+{% block extra_js %}
+<script>
+// Simple refresh after backup - check URL parameter
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('refresh') === '1') {
+    setTimeout(function() {
+        window.location.href = window.location.pathname;
+    }, 1000);
+}
+</script>
+{% endblock %}
+
 {% block content %}
 <div class="card card-primary">
     <div class="card-header">
@@ -80,35 +92,139 @@
                     </div>
                 </div>
             </div>
-            
+
             <h5 class="mb-3 mt-4">Social Media</h5>
             <div class="row">
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="facebook">Facebook</label>
-                        <input type="url" class="form-control" id="facebook" name="facebook" value="{{ pengaturan.facebook|default:'' }}">
+                        <input type="url" class="form-control" id="facebook" name="facebook" value="{{ pengaturan.facebook|default:'' }}" placeholder="https://facebook.com/...">
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="instagram">Instagram</label>
-                        <input type="url" class="form-control" id="instagram" name="instagram" value="{{ pengaturan.instagram|default:'' }}">
+                        <input type="url" class="form-control" id="instagram" name="instagram" value="{{ pengaturan.instagram|default:'' }}" placeholder="https://instagram.com/...">
                     </div>
                 </div>
                 <div class="col-md-4">
                     <div class="form-group">
                         <label for="youtube">YouTube</label>
-                        <input type="url" class="form-control" id="youtube" name="youtube" value="{{ pengaturan.youtube|default:'' }}">
+                        <input type="url" class="form-control" id="youtube" name="youtube" value="{{ pengaturan.youtube|default:'' }}" placeholder="https://youtube.com/...">
                     </div>
                 </div>
             </div>
         </div>
-        
+
         <div class="card-footer">
             <button type="submit" class="btn btn-primary">
                 <i class="fas fa-save"></i> Simpan Pengaturan
             </button>
         </div>
     </form>
+</div>
+
+<!-- Backup & Restore Section - SEPARATE CARD -->
+<div class="card card-default mt-4">
+    <div class="card-header bg-light">
+        <h5 class="mb-0"><i class="fas fa-database"></i> Backup & Restore Database</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-info mb-3">
+            <i class="fas fa-info-circle"></i> Backup database akan membuat salinan data gereja Anda. File backup akan disimpan di folder <code>backups/</code>.
+        </div>
+
+        {% if backup_files %}
+        <div class="alert alert-success mb-3">
+            <i class="fas fa-check-circle"></i> <strong>Backup Terakhir:</strong> {{ backup_files.0.created|date:"d F Y, H:i" }} WIB
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-warning">
+                        <h5 class="card-title mb-0"><i class="fas fa-download"></i> Backup Database</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Download salinan database saat ini</p>
+                        <form method="POST" action="{% url 'backup_database' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-warning btn-block" onclick="return confirm('Apakah Anda yakin ingin backup database sekarang?')">
+                                <i class="fas fa-download"></i> Backup Sekarang
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-danger">
+                        <h5 class="card-title mb-0"><i class="fas fa-upload"></i> Restore Database</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="text-danger mb-2"><strong>PERINGATAN:</strong> Restore akan menggantikan semua data!</p>
+                        <form method="POST" action="{% url 'restore_database' %}" enctype="multipart/form-data">
+                            {% csrf_token %}
+                            <div class="form-group">
+                                <label for="backup_file">Pilih File Backup (.db)</label>
+                                <input type="file" class="form-control" id="backup_file" name="backup_file" accept=".db" required>
+                                <small class="text-muted">Upload file backup yang sudah di-download sebelumnya</small>
+                            </div>
+                            <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('PERINGATAN: Semua data akan diganti dengan data dari backup! Lanjutkan?')">
+                                <i class="fas fa-upload"></i> Restore Database
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Backup Files List -->
+        {% if backup_files %}
+        <div class="mt-4">
+            <h6 class="mb-3"><i class="fas fa-folder-open"></i> Daftar Backup Tersedia</h6>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered">
+                    <thead class="bg-light">
+                        <tr>
+                            <th>No</th>
+                            <th>Nama File</th>
+                            <th>Ukuran</th>
+                            <th>Tanggal Backup</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for backup in backup_files %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td><code>{{ backup.name }}</code></td>
+                            <td>{{ backup.size|filesizeformat }}</td>
+                            <td>{{ backup.created|date:"d M Y H:i" }}</td>
+                            <td>
+                                <a href="{% url 'download_backup' backup.name %}" class="btn btn-sm btn-success" title="Download">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <form method="POST" action="{% url 'delete_backup' backup.name %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger" title="Hapus" onclick="return confirm('Hapus backup ini?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+        <div class="alert alert-warning mt-3">
+            <i class="fas fa-exclamation-triangle"></i> Belum ada backup. Klik "Backup Sekarang" untuk membuat backup pertama.
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

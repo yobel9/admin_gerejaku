@@ -64,7 +64,7 @@ def main():
         ) from exc
     
     # Run Django development server
-    execute_from_command_line(['manage.py', 'runserver', '8000', '--noreload'])
+    execute_from_command_line(['manage.py', 'runserver', '8000'])
 
 if __name__ == '__main__':
     main()

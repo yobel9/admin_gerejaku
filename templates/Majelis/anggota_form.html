@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block page_title %}{% if action == 'create' %}Tambah{% else %}Edit{% endif %} Anggota{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'struktur_list' %}">Struktur Majelis</a></li>
+<li class="breadcrumb-item active">{% if action == 'create' %}Tambah{% else %}Edit{% endif %} Anggota</li>
+{% endblock %}
+
+{% block content %}
+<div class="card card-primary">
+    <div class="card-header">
+        <h3 class="card-title">{% if action == 'create' %}Tambah{% else %}Edit{% endif %} Anggota</h3>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="card-body">
+            {% if action == 'create' %}
+            <div class="form-group">
+                <label for="jemaat">Pilih Jemaat *</label>
+                <select class="form-control" id="jemaat" name="jemaat" required>
+                    <option value="">-- Pilih Jemaat --</option>
+                    {% for j in jemaat_list %}
+                    <option value="{{ j.pk }}">{{ j.nama_lengkap }}{% if j.nik %} ({{ j.nik }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% else %}
+            <div class="form-group">
+                <label>Jemaat</label>
+                <input type="text" class="form-control" value="{{ anggota.jemaat.nama_lengkap }}" readonly>
+            </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="jabatan_khusus">Jabatan dalam Struktur</label>
+                <input type="text" class="form-control" id="jabatan_khusus" name="jabatan_khusus" value="{% if anggota %}{{ anggota.jabatan_khusus|default:'' }}{% endif %}">
+                <small class="text-muted">Contoh: Ketua, Sekretaris, Koordinator, Anggota (opsional)</small>
+            </div>
+
+            <div class="form-group">
+                <label for="periode">Periode Jabatan</label>
+                <input type="text" class="form-control" id="periode" name="periode" value="{% if anggota %}{{ anggota.periode|default:'' }}{% endif %}" placeholder="Contoh: 2024-2027">
+            </div>
+
+            <div class="form-group">
+                <label for="foto_profil">Foto Profil</label>
+                {% if anggota and anggota.foto_profil %}
+                <div class="mb-2">
+                    <img src="{{ anggota.foto_profil.url }}" alt="Foto" style="max-height: 100px;">
+                    <br><small class="text-muted">Foto saat ini</small>
+                </div>
+                {% endif %}
+                <input type="file" class="form-control" id="foto_profil" name="foto_profil" accept="image/*">
+                <small class="text-muted">Upload foto baru (opsional)</small>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tanggal_mulai">Tanggal Mulai</label>
+                        <input type="date" class="form-control" id="tanggal_mulai" name="tanggal_mulai" value="{% if anggota %}{{ anggota.tanggal_mulai|date:'Y-m-d'|default:'' }}{% endif %}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tanggal_selesai">Tanggal Selesai</label>
+                        <input type="date" class="form-control" id="tanggal_selesai" name="tanggal_selesai" value="{% if anggota %}{{ anggota.tanggal_selesai|date:'Y-m-d'|default:'' }}{% endif %}">
+                        <small class="text-muted">Kosongkan jika masih aktif</small>
+                    </div>
+                </div>
+            </div>
+
+            <hr>
+            <h6>SK Majelis</h6>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="no_sk">Nomor SK</label>
+                        <input type="text" class="form-control" id="no_sk" name="no_sk" value="{% if anggota %}{{ anggota.no_sk|default:'' }}{% endif %}">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="tanggal_sk">Tanggal SK</label>
+                        <input type="date" class="form-control" id="tanggal_sk" name="tanggal_sk" value="{% if anggota %}{{ anggota.tanggal_sk|date:'Y-m-d'|default:'' }}{% endif %}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="file_sk">File SK (PDF)</label>
+                {% if anggota and anggota.file_sk %}
+                <div class="mb-2">
+                    <a href="{{ anggota.file_sk.url }}" target="_blank" class="btn btn-sm btn-info">
+                        <i class="fas fa-file-pdf"></i> Lihat SK Saat Ini
+                    </a>
+                </div>
+                {% endif %}
+                <input type="file" class="form-control" id="file_sk" name="file_sk" accept=".pdf">
+                <small class="text-muted">Upload file SK dalam format PDF</small>
+            </div>
+
+            <div class="form-group">
+                <label for="catatan">Catatan</label>
+                <textarea class="form-control" id="catatan" name="catatan" rows="3">{% if anggota %}{{ anggota.catatan|default:'' }}{% endif %}</textarea>
+            </div>
+
+            {% if action == 'edit' and anggota %}
+            <div class="form-group form-check">
+                <input type="checkbox" class="form-check-input" id="is_active" name="is_active" {% if anggota.is_active %}checked{% endif %}>
+                <label class="form-check-label" for="is_active">Aktif</label>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> Simpan
+            </button>
+            <a href="{% url 'struktur_detail' jabatan.pk %}" class="btn btn-default">
+                <i class="fas fa-times"></i> Batal
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -232,13 +232,14 @@ def export_excel(request):
 def export_pdf(request):
     """Export Jemaat to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     komisi = request.GET.get('komisi')
     status = request.GET.get('status')
     search = request.GET.get('search')
-    
+
     queryset = Jemaat.objects.all()
-    
+
     if komisi:
         queryset = queryset.filter(komisi=komisi)
     if status:
@@ -250,6 +251,9 @@ def export_pdf(request):
             Q(telepon__icontains=search)
         )
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'jemaat_list': queryset,
         'title': 'Data Jemaat Gereja',
@@ -258,6 +262,7 @@ def export_pdf(request):
         'church_address': settings.CHURCH_ADDRESS,
         'church_phone': settings.CHURCH_PHONE,
         'church_email': settings.CHURCH_EMAIL,
+        'pengaturan': pengaturan,
     }
     
     # Return HTML that can be printed to PDF from browser

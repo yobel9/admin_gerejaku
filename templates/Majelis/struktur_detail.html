@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Detail {{ struktur.nama_jabatan }}{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'struktur_list' %}">Struktur Majelis</a></li>
+<li class="breadcrumb-item active">{{ struktur.nama_jabatan }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Info Card -->
+    <div class="col-md-4">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Informasi Jabatan</h3>
+            </div>
+            <div class="card-body">
+                <h4>{{ struktur.nama_jabatan }}</h4>
+                <p>
+                    {% if struktur.jenis == 'majelis' %}
+                        <span class="badge badge-primary">Majelis Gereja</span>
+                    {% elif struktur.jenis == 'seksi' %}
+                        <span class="badge badge-success">Seksi</span>
+                    {% else %}
+                        <span class="badge badge-info">Pelayanan Khusus</span>
+                    {% endif %}
+                </p>
+                <p><strong>Deskripsi:</strong><br>{{ struktur.deskripsi|default:'-' }}</p>
+                <p><strong>Status:</strong> {% if struktur.is_active %}<span class="text-success">Aktif</span>{% else %}<span class="text-danger">Nonaktif</span>{% endif %}</p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'struktur_edit' struktur.pk %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-edit"></i> Edit Jabatan
+                </a>
+                <a href="{% url 'struktur_list' %}" class="btn btn-default btn-sm">
+                    <i class="fas fa-arrow-left"></i> Kembali
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Anggota List -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Anggota</h3>
+                <div class="card-tools">
+                    <a href="{% url 'export_jabatan_pdf' struktur.pk %}" target="_blank" class="btn btn-danger btn-sm mr-2">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </a>
+                    <a href="{% url 'anggota_create' struktur.pk %}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus"></i> Tambah Anggota
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if anggota_list %}
+                <table class="table table-bordered table-hover">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Foto & Nama</th>
+                            <th>Jabatan Khusus</th>
+                            <th>Periode</th>
+                            <th>SK</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for anggota in anggota_list %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if anggota.foto_profil %}
+                                    <img src="{{ anggota.foto_profil.url }}" alt="Foto" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 10px;">
+                                    {% else %}
+                                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #667eea; display: flex; align-items: center; justify-content: center; margin-right: 10px; color: white; font-weight: bold;">
+                                        {{ anggota.jemaat.nama_lengkap|first|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong>{{ anggota.jemaat.nama_lengkap }}</strong>
+                                        {% if anggota.jemaat.telepon %}
+                                        <br><small class="text-muted"><i class="fas fa-phone"></i> {{ anggota.jemaat.telepon }}</small>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ anggota.jabatan_khusus|default:'-' }}</td>
+                            <td>{{ anggota.periode|default:'-' }}</td>
+                            <td>
+                                {% if anggota.file_sk %}
+                                <a href="{{ anggota.file_sk.url }}" target="_blank" class="btn btn-sm btn-info">
+                                    <i class="fas fa-file-pdf"></i> SK
+                                </a>
+                                <br><small>{{ anggota.no_sk|default:'' }}</small>
+                                {% else %}
+                                -
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'anggota_edit' anggota.pk %}" class="btn btn-sm btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-danger" data-toggle="modal" data-target="#deleteModal{{ anggota.pk }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+
+                                <!-- Delete Modal -->
+                                <div class="modal fade" id="deleteModal{{ anggota.pk }}">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h4 class="modal-title">Konfirmasi Hapus</h4>
+                                                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Hapus {{ anggota.jemaat.nama_lengkap }} dari struktur ini?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                                                <form method="POST" action="{% url 'anggota_delete' anggota.pk %}" style="display:inline;">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-danger">Hapus</button>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center">Belum ada anggota</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -298,7 +298,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     <small class="text-muted">{{ event.tanggal_acara|date:"d M Y" }} - {{ event.lokasi }}</small>
                     <div class="event-countdown" data-date="{{ event.tanggal_acara|date:'Y-m-d' }}" data-time="{{ event.waktu_mulai|time:'H:i:s' }}"></div>
                   </div>
-                  <span class="badge badge-info">Event</span>
+                  {% if event.status == 'selesai' %}
+                    <span class="badge badge-secondary">{{ event.get_status_display }}</span>
+                  {% elif event.status == 'sedang_berlangsung' %}
+                    <span class="badge badge-success">{{ event.get_status_display }}</span>
+                  {% else %}
+                    <span class="badge badge-info">{{ event.get_status_display }}</span>
+                  {% endif %}
                 </div>
               </li>
             {% endfor %}

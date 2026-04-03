@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'Inventaris',
     'Keuangan',
     'User',
+    'Majelis',
 ]
 
 MIDDLEWARE = [

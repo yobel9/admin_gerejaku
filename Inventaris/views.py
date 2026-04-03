@@ -174,25 +174,30 @@ def export_inventaris_excel(request):
 def export_inventaris_pdf(request):
     """Export Inventaris to PDF - using browser print"""
     from django.conf import settings
-    
+    from core.models import Pengaturan
+
     kategori = request.GET.get('kategori')
     search = request.GET.get('search')
-    
+
     queryset = Inventaris.objects.all()
-    
+
     if kategori:
         queryset = queryset.filter(kategori_id=kategori)
     if search:
         queryset = queryset.filter(nama_barang__icontains=search)
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'inventaris_list': queryset,
         'title': 'Data Inventaris Gereja',
         'church_name': settings.CHURCH_NAME,
         'church_location': settings.CHURCH_LOCATION,
         'church_address': settings.CHURCH_ADDRESS,
+        'pengaturan': pengaturan,
     }
-    
+
     # Return HTML that can be printed to PDF from browser
     return render(request, 'Inventaris/inventaris_pdf.html', context)
 

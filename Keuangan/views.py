@@ -218,12 +218,17 @@ def export_keuangan_excel(request):
 @login_required
 def export_keuangan_pdf(request):
     """Export Keuangan to PDF - using browser print"""
-    queryset = LaporanKeuangan.objects.all()
+    from core.models import Pengaturan
     
+    queryset = LaporanKeuangan.objects.all()
+
     # Calculate totals
     total_pemasukan = queryset.filter(jenis='pemasukan', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
     total_pengeluaran = queryset.filter(jenis='pengeluaran', status='confirmed').aggregate(total=Sum('jumlah'))['total'] or 0
     
+    # Get church settings
+    pengaturan = Pengaturan.objects.filter(utama=True).first()
+
     context = {
         'queryset': queryset,
         'total_pemasukan': total_pemasukan,
@@ -235,7 +240,8 @@ def export_keuangan_pdf(request):
         'church_address': settings.CHURCH_ADDRESS,
         'church_phone': settings.CHURCH_PHONE,
         'church_email': settings.CHURCH_EMAIL,
+        'pengaturan': pengaturan,
     }
-    
+
     # Return HTML that can be printed to PDF from browser
     return render(request, 'Keuangan/keuangan_pdf.html', context)
